@@ -1,0 +1,89 @@
+
+
+#notfound{
+
+    .nfcard{
+        margin-top: 20px;
+        .content{
+            text-align: center;
+            padding: 34px 16px 40px;
+        }
+        .code{
+            font-family: 'VT323', tahoma, monospace;
+            font-size: 72px;
+            line-height: 1;
+            color: var(--txt-dim, #84939d);
+            letter-spacing: 4px;
+        }
+        .desc{
+            color: var(--txt-sub, #67757f);
+            font-size: var(--fs-str, 13px);
+            margin: 10px 0 24px;
+            word-break: break-all;
+        }
+        .nfsearch{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 24px;
+            max-width: 560px;
+            input{
+                flex: 1 1 auto;
+                box-sizing: border-box;
+                height: 36px;
+                line-height: 36px;
+                padding: 0px 8px;
+                font-size: 12px;
+                border-radius: 4px;
+                border: 1px solid var(--ln, #aaaaaa66);
+                background-color: var(--input-bg, #ffffffbb);
+                color: var(--input-tx, #333);
+                min-width: 0;
+            }
+            input:focus{
+                border-color: var(--ln-strong, #7d8a96);
+                outline: none;
+            }
+            button{
+                box-sizing: border-box;
+                flex: 0 0 auto;
+                height: 36px;
+                line-height: 36px;
+                padding: 0px 14px;
+                margin-left: 8px;
+                background: peru;
+                color: #fff;
+                font-weight: bold;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+        }
+        .nfhome{
+            display: inline-block;
+        }
+    }
+
+    @media screen and (max-width: 512px) {
+        .nfcard{
+            .content{
+                padding: 24px 10px 30px;
+            }
+            .code{
+                font-size: 56px;
+            }
+            .nfsearch{
+                input{
+                    height: 34px;
+                    line-height: 34px;
+                }
+                button{
+                    height: 34px;
+                    line-height: 34px;
+                }
+            }
+        }
+    }
+
+}
+
+

@@ -1,0 +1,100 @@
+
+<script>
+    var ctaddr = [:=ups_json_addr:];
+    var ups_init = [:=ups_json:];
+    // size of the first updates page actually used by the model's detail()
+    // (falls back to 20 when served by an older model without the field)
+    var ups_first_limit = [:= (d && d.updates && d.updates.limit) || 20 :];
+</script>
+
+<div id="contract" class="ppage" v-cloak>
+    <div class="container">
+        <p class="crumb">
+            <a href="/">[:=lang.common.index_page || "首页":]</a>
+            <i>/</i>
+            <span>[:=lang.contract.contract_title || "智能合约":] - [:=address:]</span>
+        </p>
+
+        [: if(this.have){ :]
+        <div class="pcard info">
+            <h3 class="hdtt">[:=lang.contract.contract_intro || "合约概要":]</h3>
+            <div class="content">
+                <div class="wbox">
+                    <p class="li">[:=lang.contract.address || "合约地址":]: <b class="addrstr">[:=address:]</b></p>
+                    <p class="li">[:=lang.contract.deployer || "部署者":]:
+                        [: if(v.deployer){ :]
+                        <a class="addr" target="_blank" href="/address/[:=v.deployer:]">[:=v.deployer:]</a>
+                        [: } else { :]
+                        <b>-</b>
+                        [: } :]
+                    </p>
+                    <p class="li">[:=lang.contract.deploy_height || "部署高度":]:
+                        [: if(v.height){ :]
+                        <a class="block" target="_blank" href="/block/[:=v.height:]">[:=v.height:]</a>
+                        [: } else { :]
+                        <b>-</b>
+                        [: } :]
+                    </p>
+                </div>
+                <div class="wbox">
+                    <p class="li">[:=lang.contract.nonce || "Nonce":]: <b>[:= v.nonce !== '' ? v.nonce : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.code_size || "代码大小":]: <b>[:= v.code_size !== '' ? v.code_size+' '+(lang.contract.bytes || "bytes") : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost : '-' :]</b></p>
+                </div>
+            </div>
+        </div>
+        [: } :]
+
+        [: if(this.bls){ :]
+        <div class="pcard balance">
+            <h3 class="hdtt">₿ [:=lang.contract.balance_title || "地址余额":]</h3>
+            <div class="content">
+                <div class="wbox">
+                    <p class="li">[:=lang.contract.bal_hac || "HAC 余额":]: <b>ㄜ[:=toThousands(bls.hacash):]</b></p>
+                    <p class="li">[:=lang.contract.bal_sat || "BTC 余额":]: <b>[:=toThousands(bls.satoshi):]</b> SAT (satoshi)</p>
+                    <p class="li">[:=lang.contract.bal_dia || "钻石数量":]: <b>[:=toThousands(bls.diamond):]</b> HACD</p>
+                </div>
+            </div>
+        </div>
+        [: } :]
+
+        [: if(this.have){ :]
+        <div class="pcard updates">
+            <h3 class="hdtt">⇱ [:=lang.contract.updates_title || "合约更新":]</h3>
+            <div class="content">
+                <table class="datas" cellspacing="0" v-if="ups && ups.length">
+                    <tr class="hd">
+                        <th><label>[:=lang.contract.update_height || "高度":]</label></th>
+                        <th><label>[:=lang.contract.updater || "更新者":]</label></th>
+                        <th><label>[:=lang.contract.edit_size || "编辑大小":]</label></th>
+                        <th><label>[:=lang.contract.protocol_cost || "协议销毁":]</label></th>
+                    </tr>
+                    <tr :class="{row:1,r0:i==0}" v-for="(one, i) in ups">
+                        <td><a class="block" target="_blank" :href="'/block/'+one.h">{{one.h}}</a></td>
+                        <td><a class="addr" v-if="one.u" target="_blank" :href="'/address/'+one.u">{{one.u}}</a><b v-else>-</b></td>
+                        <td class="num"><b>{{one.e}}</b> <i>[:=lang.contract.bytes || "字节":]</i></td>
+                        <td>ㄜ{{one.c}}</td>
+                    </tr>
+                </table>
+                <!-- empty vs degraded: the model marks indexer-unreachable
+                     responses with d.updates.degraded and does not cache them -->
+                <div class="upsempty" v-if="ups && !ups.length">- [:= (d && d.updates && d.updates.degraded) ? (lang.contract.degraded || "索引服务暂不可用，稍后自动恢复") : (lang.contract.empty || "暂无更新记录") :] -</div>
+                <div class="ok" v-show="ups && ups.length && !upsifmore">- [:=lang.contract.load_ok || "加载完毕":] -</div>
+                <div class="pmore" v-show="upsifmore">
+                    <a class="button" @click="loadupdates"><span>[:=lang.contract.show_more || "查看更多":]</span></a>
+                </div>
+            </div>
+        </div>
+        [: } else if(d && d.degraded) { :]
+        <!-- indexer unreachable: the model degraded this query, so the page
+             must not claim "not found" (it cannot know) -->
+        <div class="notfind">
+            <p>[:=lang.contract.degraded || "索引服务暂不可用，稍后自动恢复":]</p>
+        </div>
+        [: } else { :]
+        <div class="notfind">
+            <p>[:=lang.contract.not_found || "未找到该合约":]</p>
+        </div>
+        [: } :]
+    </div>
+</div>

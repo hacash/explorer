@@ -203,7 +203,7 @@ function doSaveFile(value, type, name) {
 
     diaimg.innerHTML = svgtag
 
-    // 查看高清大图
+    // view HD picture
     function showbigpic(){
         console.log("showbigpic", vgstr)
         sbp.getElementsByTagName("div")[0].innerHTML = CreateDiamondImageTagSVGFullShow(vgstr)
@@ -211,7 +211,7 @@ function doSaveFile(value, type, name) {
     sbp.onclick = showbigpic
     // showbigpic();
 
-    // 下载SVG格式图片
+    // download SVG picture
     function downloadsvg(){
         let fn = $attr(diaimg, "savefilename")
         , svgcon = diaimg.getElementsByTagName("svg")[0].innerHTML

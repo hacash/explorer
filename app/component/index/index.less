@@ -713,73 +713,21 @@ div.pmore{
 }
 
 
-/* Istanbul ecosystem */
+/* indexed assets & contracts */
 
-#ecosystem {
-    .con {
-        padding: 0;
-    }
-    .con.loading {
-        color: var(--txt-dim, #82909a);
-        font-size: 12px;
-        padding: 24px 0;
-    }
-    .eco-summary {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        border-bottom: 1px solid var(--ln, #d9e0e3);
-    }
-    .eco-summary div {
-        border-left: 1px solid var(--ln-weak, #edf0f1);
-        min-width: 0;
-        padding: 16px 10px;
+#assets, #contracts {
+    .notyet {
         text-align: center;
-        &:first-child { border-left: none; }
+        padding: 16px 0;
+        color: var(--txt-faint, #999);
     }
-    .eco-summary label, .eco-summary small {
-        color: var(--txt-dim, #82909a);
-        display: block;
-        font-size: 11px;
-    }
-    .eco-summary b {
-        color: var(--txt-main, #3c5964);
-        display: block;
-        font-size: 17px;
-        line-height: 24px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .eco-lists {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .eco-lists section {
-        min-width: 0;
-        padding: 14px;
-        &:first-child { border-right: 1px solid var(--ln, #d9e0e3); }
-    }
-    .eco-lists h2 {
-        color: var(--txt-sub, #43515a);
-        font-size: 13px;
+    td.tk b {
+        color: var(--txt-main, #233);
         font-weight: bold;
-        margin-bottom: 7px;
-        text-align: left;
     }
-    .eco-lists table {
-        display: table;
-        width: 100%;
+    td.sup {
+        color: var(--txt-sub, #43515a);
     }
-    .eco-lists td {
-        font-size: 11px;
-        padding: 7px 5px;
-        white-space: nowrap;
-        &:first-child { text-align: left; }
-    }
-    .eco-lists td:nth-child(n+2) { color: var(--txt-dim, #82909a); }
-    .eco-lists td a { color: var(--accent, #3b8494); }
-    .eco-lists td b { color: var(--txt-sub, #43515a); display: block; }
-    .eco-lists td span { color: var(--txt-dim, #82909a); display: block; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
-    .empty { color: var(--txt-dim, #82909a); font-size: 12px; padding: 18px 0; }
 }
 
 #poolct {
@@ -1274,8 +1222,17 @@ div.pmore{
 @media screen and (max-width: @mobile_width) {
 
 
+    // compact header: keep the navs bar visible & wrapping on narrow screens
+    // (homepage logo/search live in the #topsc hero below, header .tbwp stays hidden)
     #header{
-        display: none;
+        margin-bottom: 0;
+        .nvs{
+            justify-content: center;
+        }
+        .nv{
+            padding: 4px 9px;
+            font-size: 13px;
+        }
     }
 
     .mtable.mbfix {
@@ -1330,7 +1287,12 @@ div.pmore{
             display: block;
         }
         .logo {
-            display: none;
+            .lg {
+                height: 44px;
+                padding: 6px;
+                border-width: 3px;
+                margin: 0 0 8px;
+            }
         }
         .pttl {
             font-size: 22px;
@@ -1495,52 +1457,56 @@ div.pmore{
         }
     }
 
-    #ecosystem {
-        // neutralize the generic mbfix absolute-positioned td layout:
-        // eco tables must keep normal flow, otherwise cells stack on one spot
-        .con table {
-            display: block;
-            width: 100%;
-            tbody { display: block; width: 100%; }
-            tr {
-                display: block;
-                position: static;
-                height: auto;
-                padding: 0;
-                border-top: none;
-            }
-            td {
-                display: block;
-                position: static;
-                left: auto;
-                top: auto;
-                min-width: 0;
-                padding: 1px 2px;
+    #assets, #contracts {
+        td.mbn {
+            display: none !important;
+        }
+        .hd {
+            text-align: center;
+            th {
+                display: inline-block;
             }
         }
-        .eco-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .eco-summary div:nth-child(odd) { border-left: none; }
-        .eco-summary div:nth-child(n+3) { border-top: 1px solid var(--ln-weak, #edf0f1); }
-        .eco-lists { grid-template-columns: 1fr; }
-        .eco-lists section:first-child { border-bottom: 1px solid var(--ln, #d9e0e3); border-right: none; }
-        .eco-lists section { padding: 12px 8px; }
-        // each list row becomes a small stacked card
-        .eco-lists tr {
-            border-top: 1px solid var(--ln-weak, #edf0f1);
-            margin-bottom: 6px;
-            padding: 6px 2px;
-            &:first-child { border-top: none; }
+    }
+
+    #assets {
+        .wrap{
+            .con{
+                table{
+                    tr.row{
+                        height: 80px;
+                        min-width: 300px;
+                    }
+                    .t1{ top: 10px; left: 0px; }
+                    .t3{ top: 10px; left: 60px; }
+                    .t6{ top: 10px; left: auto; right: 0px; }
+                    .t4{ top: 36px; left: 0px; right: 0px;
+                        overflow: hidden;
+                        white-space: nowrap;
+                        text-overflow: ellipsis;
+                    }
+                    .t7{ top: 56px; left: 0px; }
+                    .t8{ top: 56px; left: auto; right: 0px; }
+                }
+            }
         }
-        .eco-lists td { white-space: normal; word-break: break-all; }
-        .eco-lists td a {
-            display: inline-block;
-            max-width: 100%;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            vertical-align: bottom;
-            white-space: nowrap;
+    }
+
+    #contracts {
+        .wrap{
+            .con{
+                table{
+                    tr.row{
+                        height: 62px;
+                        min-width: 300px;
+                    }
+                    .t1{ top: 10px; left: 0px; }
+                    .t2{ top: 10px; left: 60px; }
+                    .t6{ top: 10px; left: auto; right: 0px; }
+                    .t5{ top: 34px; left: 60px; }
+                }
+            }
         }
-        .eco-lists td span { max-width: none; }
     }
 
     

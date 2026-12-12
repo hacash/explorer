@@ -157,47 +157,123 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
 });
 
 
-/********************** Istanbul ecosystem **********************/
+/********************** indexed assets **********************/
 
-;VueCreateAppCommon('ecosystem', {
-    loaded: false,
-    d: {},
+
+;VueCreateAppCommon('assets', {
     assets: [],
-    contracts: [],
-}, {
+    page: 0,
+    limit: 20,
+    afmore: true,
+    // indexer unreachable on the latest fetch (model sets degraded:true
+    // instead of caching); empty state then says "index down", not "no data"
+    adegraded: false,
+},{
     toThousands,
-    formatHac(value) {
-        return toThousands(parseFloat(value || 0).toFixed(2));
+    // HIP-20 supply display, client-side twin of assetFmtSupply in
+    // app/component/asset/asset.js: raw integer shifted by 10^decimal as
+    // pure string math (supplies up to ~1.8e19 exceed Number.MAX_SAFE_INTEGER,
+    // so no parseFloat/Math.pow), trailing zeros stripped, thousands
+    // separated; decimal == 0 keeps the raw value.
+    fmtSupply(supply, decimal) {
+        let s = (supply === undefined || supply === null || supply === '') ? '' : (supply + '')
+        if(!/^\d+$/.test(s)) {
+            return s === '' ? '-' : s
+        }
+        try {
+            let dec = parseInt(decimal || 0)
+            if(dec > 0) {
+                s = s.replace(/^0+/, '')
+                if(s.length <= dec) {
+                    s = '0.' + '0'.repeat(dec - s.length) + s
+                }else {
+                    s = s.substring(0, s.length - dec) + '.' + s.substring(s.length - dec)
+                }
+                s = s.replace(/0+$/, '').replace(/\.$/, '')
+                if(s == '') s = '0'
+            }
+            return toThousands(s)
+        }catch(e) {
+            return String(supply);
+        }
     },
     shortAddress(value) {
         if(!value) return '-';
-        return value.length > 14 ? value.substring(0, 7) + '...' + value.substring(value.length - 5) : value;
+        return value.length > 14 ? value.substring(0, 7) + '…' + value.substring(value.length - 5) : value;
     },
-    upgradeStatus() {
-        const activationHeight = 765432;
-        const height = parseInt(this.d.latest_height || 0);
-        if(height < activationHeight) {
-            return 'Activates at #' + activationHeight;
-        }
-        return toThousands(height - activationHeight) + ' blocks since activation';
-    },
-    queryOverview() {
+    queryAssets() {
         let t = this;
-        apiget('/api/ecosystem/overview', {}, function(data){
-            t.d = data.supply || {};
-            t.assets = (data.assets && data.assets.list || []).map(function(asset){
-                asset.issuer = data.assets.addrs && data.assets.addrs[asset.issuer_aid + ''] || '';
-                return asset;
-            });
-            t.contracts = (data.contracts && data.contracts.list || []).map(function(contract){
-                contract.deployer = data.contracts.addrs && data.contracts.addrs[contract.deployer_aid + ''] || '';
-                return contract;
-            });
-            t.loaded = true;
-        });
+        t.page += 1;
+        let params = {
+            page: t.page,
+            limit: t.limit,
+        }
+        if(t.page == 1) {
+            params.page1 = true // use cache
+        }
+        apiget('/api/assets', params, function(data){
+            let addrs = data.addrs || {}
+            , list = data.list || [];
+            for(let i in list) {
+                let li = list[i]
+                li.issuer = addrs[li.issuer_aid+''] || ''
+            }
+            t.assets = t.assets.concat(list)
+            t.adegraded = !!data.degraded
+            // hide "show more" once the indexer ran out of rows
+            t.afmore = list.length == t.limit
+        })
+    }
+}, function() {
+    // auto load first page
+    this.queryAssets()
+});
+
+
+
+/********************** indexed contracts **********************/
+
+
+;VueCreateAppCommon('contracts', {
+    contracts: [],
+    page: 0,
+    limit: 20,
+    cfmore: true,
+    // indexer unreachable on the latest fetch (model sets degraded:true
+    // instead of caching); empty state then says "index down", not "no data"
+    cdegraded: false,
+},{
+    toThousands,
+    shortAddress(value) {
+        if(!value) return '-';
+        return value.length > 14 ? value.substring(0, 7) + '…' + value.substring(value.length - 5) : value;
     },
-}, function(){
-    this.queryOverview();
+    queryContracts() {
+        let t = this;
+        t.page += 1;
+        let params = {
+            page: t.page,
+            limit: t.limit,
+        }
+        if(t.page == 1) {
+            params.page1 = true // use cache
+        }
+        apiget('/api/contracts', params, function(data){
+            let addrs = data.addrs || {}
+            , list = data.list || [];
+            for(let i in list) {
+                let li = list[i]
+                li.deployer = addrs[li.deployer_aid+''] || ''
+            }
+            t.contracts = t.contracts.concat(list)
+            t.cdegraded = !!data.degraded
+            // hide "show more" once the indexer ran out of rows
+            t.cfmore = list.length == t.limit
+        })
+    }
+}, function() {
+    // auto load first page
+    this.queryContracts()
 });
 
 

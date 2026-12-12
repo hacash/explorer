@@ -11,6 +11,7 @@ function escapeHtml(v) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
 }
 
 
@@ -90,6 +91,36 @@ function toThousandsStr(v) {
     }
 }
 
+// A1: hacash wire amount "mantissa:unit" (value = mantissa × 10^(unit-248))
+// -> plain decimal HAC string, e.g. "1265415:238" -> "0.0001265415", "165:246" -> "1.65"
+function hacAmountText(v) {
+    let m = /^(\d+):(\d+)$/.exec((v === undefined || v === null ? '' : v + '').trim())
+    if(!m) return ''
+    let digits = m[1].replace(/^0+(?=\d)/, '')
+    let exp = parseInt(m[2], 10) - 248
+    let out
+    if(exp >= 0) {
+        out = digits + (exp ? '0'.repeat(exp) : '')
+    }else{
+        let cut = digits.length + exp // decimal point position
+        out = cut > 0 ? digits.substring(0, cut) + '.' + digits.substring(cut)
+            : '0.' + '0'.repeat(-cut) + digits
+    }
+    // strip trailing zeros of the fraction ("0.010" -> "0.01", "1.0" -> "1")
+    return out.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+}
+
+// A1: parse fee/average response into the reference fee display value.
+// The endpoint returns the per-byte pricing purity and, when consumption > 0,
+// `feasible` = settlement_amount(purity × consumption): the estimated fee of a
+// consumption-sized transaction as a wire amount string. Null on any mismatch.
+function feeRateInfo(res) {
+    if(!res || typeof res !== 'object' || res.ret != 0) return null
+    let fee_text = hacAmountText(res.feasible)
+    if(!fee_text) return null
+    return { fee_text }
+}
+
 
 // Display field builders ---------------------------------------------------
 // field = { lk: lang key suffix, lt: plain label fallback, t: type, ... }
@@ -153,21 +184,24 @@ const ACT_NAMES = {
     27: 'act_chanassert',
 }
 
+// tex cell labels: cell id -> key in the `transaction` language namespace.
+// Conditional cells (11-19) are unit-only and language neutral.
 const TEX_CELLS = {
-    1: ['ZhuPay', '支付 HAC'], 2: ['ZhuGet', '获得 HAC'],
-    3: ['SatPay', '支付 SAT'], 4: ['SatGet', '获得 SAT'],
-    5: ['DiaPay', '支付 HACD'], 6: ['DiaGet', '获得 HACD'],
-    7: ['AssetPay', '支付资产'], 8: ['AssetGet', '获得资产'],
-    11: ['CondZhuAtMost', 'HAC ≤'], 12: ['CondZhuAtLeast', 'HAC ≥'],
-    13: ['CondZhuEq', 'HAC ='], 14: ['CondSatAtMost', 'SAT ≤'],
-    15: ['CondSatAtLeast', 'SAT ≥'], 16: ['CondSatEq', 'SAT ='],
-    17: ['CondDiaAtMost', 'HACD ≤'], 18: ['CondDiaAtLeast', 'HACD ≥'],
-    19: ['CondDiaEq', 'HACD ='],
-    20: ['CondAssetAtMost', '资产 ≤'], 21: ['CondAssetAtLeast', '资产 ≥'],
-    22: ['CondAssetEq', '资产 ='],
-    23: ['CondHeightAtMost', '高度 ≤'], 24: ['CondHeightAtLeast', '高度 ≥'],
-    25: ['CondChainIdEq', '链ID ='],
+    1: 'tex_pay_hac', 2: 'tex_get_hac',
+    3: 'tex_pay_sat', 4: 'tex_get_sat',
+    5: 'tex_pay_hacd', 6: 'tex_get_hacd',
+    7: 'tex_pay_asset', 8: 'tex_get_asset',
+    20: 'tex_asset', 21: 'tex_asset', 22: 'tex_asset',
+    23: 'tex_height', 24: 'tex_height', 25: 'tex_chain_id',
 }
+const TEX_CELLS_EN = {
+    1: 'Pay HAC', 2: 'Get HAC', 3: 'Pay SAT', 4: 'Get SAT',
+    5: 'Pay HACD', 6: 'Get HACD', 7: 'Pay Asset', 8: 'Get Asset',
+    20: 'Asset', 21: 'Asset', 22: 'Asset', 23: 'Height', 24: 'Height',
+    25: 'Chain ID',
+}
+// transaction namespace of the language in use, filled by datas()
+let tex_trslang = {}
 
 
 function assetAmtText(ast) {
@@ -255,14 +289,21 @@ function buildDisplay(one, main_address, trsinfo, depth) {
         if(d.number != undefined) F.push(numField('act_diamond_number', d.number))
         F.push(addrField('act_diamond_reward_address', miner, main_address))
         if(d.custom_message) {
-            F.push(fld('act_diamond_message', 'str', bytesReadable(d.custom_message, 16)))
+            // X2: the custom message is attacker-supplied on-chain text; bytesReadable
+            // only decodes hex to printable chars, so its output still needs escaping
+            F.push(fld('act_diamond_message', 'str', escapeHtml(bytesReadable(d.custom_message, 16))))
         }
 
     // ---- asset create (16) ----
     }else if(k == 16) {
         dsp.name = 'act_asset_create'
         let mt = act.metadata || {}
-        F.push(numField('act_asset_serial', mt.serial))
+        if(mt.serial != undefined && /^\d+$/.test(mt.serial + '')) {
+            // raw serial (matches home #assets table and /asset/ detail page), linked to the asset page
+            F.push(fld('act_asset_serial', 'ast', mt.serial, { href: mt.serial }))
+        }else{
+            F.push(numField('act_asset_serial', mt.serial))
+        }
         F.push(fld('act_asset_ticket', 'str', escapeHtml(bytesReadable(mt.ticket, 24))))
         F.push(fld('act_asset_name', 'str', escapeHtml(bytesReadable(mt.name, 24))))
         F.push(numField('act_asset_supply', mt.supply))
@@ -278,8 +319,8 @@ function buildDisplay(one, main_address, trsinfo, depth) {
         for(let i in act.cells) {
             let c = act.cells[i]
             if(!c || typeof c != 'object') continue
-            let def = TEX_CELLS[c.cellid] || ('Cell' + c.cellid)
-            let zh = typeof def == 'object' ? def : [def, def]
+            let key = TEX_CELLS[c.cellid]
+            let label = key ? (tex_trslang[key] || TEX_CELLS_EN[c.cellid]) : 'Cell' + c.cellid
             let val = c.haczhu != undefined ? toThousandsStr(c.haczhu / 1e8) + ' HAC'
                 : c.satnum != undefined ? toThousandsStr(c.satnum) + ' SAT'
                 : c.dianum != undefined ? toThousandsStr(c.dianum) + ' HACD'
@@ -289,7 +330,7 @@ function buildDisplay(one, main_address, trsinfo, depth) {
                 : c.height != undefined ? '#' + toThousandsStr(c.height)
                 : c.chainid != undefined ? '' + c.chainid
                 : ''
-            parts.push(zh[1] + (val ? ' ' + val : ''))
+            parts.push(label + (val ? ' ' + val : ''))
         }
         F.push(fld('act_tex_cells', 'str', escapeHtml(parts.join('； '))))
         let sg = act.sign || {}
@@ -358,7 +399,8 @@ function buildDisplay(one, main_address, trsinfo, depth) {
     }else if(k == 40) {
         dsp.name = 'act_contract_deploy'
         if(trsinfo && trsinfo.contract_address) {
-            F.push(fld('act_contract_address', 'addr', trsinfo.contract_address))
+            // contract address links to the contract detail page
+            F.push(fld('act_contract_address', 'ctr', trsinfo.contract_address))
         }
         F.push(numField('act_contract_nonce', act.nonce))
         let c = act.contract || {}
@@ -369,7 +411,15 @@ function buildDisplay(one, main_address, trsinfo, depth) {
     // ---- contract update (41) ----
     }else if(k == 41) {
         dsp.name = 'act_contract_update'
-        F.push(addrField('act_contract_address', act.address, main_address))
+        let ca = addrptrfmt(act.address, main_address)
+        if(ca.ptr !== undefined) {
+            F.push(fld('act_contract_address', 'str', '#' + ca.ptr))
+        }else if(ca.main) {
+            F.push({ lk: 'act_contract_address', t: 'main', lt: '' })
+        }else{
+            // contract address links to the contract detail page
+            F.push(fld('act_contract_address', 'ctr', ca.addr))
+        }
         let e = act.edit || {}
         if(e.new_revision != undefined) F.push(numField('act_contract_revision', e.new_revision))
         F.push(amtField('act_protocol_cost', act.protocol_cost, 'HAC'))
@@ -570,6 +620,8 @@ exports.components = [
 
 exports.datas = async function(cnf, ctx)
 {
+    // tex cell labels follow the language in use
+    tex_trslang = (ctx.lang && ctx.lang.data && ctx.lang.data.transaction) || {}
     // 
     let hx = ctx.params.hx;
     // params
@@ -586,11 +638,35 @@ exports.datas = async function(cnf, ctx)
         txdesc = normalizeTxDesc(txdesc)
     }
 
+    // A1: chain head + reference fee rate for existing transactions only.
+    // Both queries run in parallel; any failure (upstream hiccup, bad body)
+    // degrades that value to null so the page renders without error.
+    let latest = null
+    , feerate = null
+    , confirmations = null
+    if(txdesc) {
+        let res = await Promise.all([
+            fullnode.query('latest').catch(e => null),
+            fullnode.query('fee/average', { consumption: 200 }).catch(e => null),
+        ])
+        latest = (res[0] && res[0].ret == 0 && res[0].height > 0) ? res[0] : null
+        feerate = feeRateInfo(res[1])
+        if(latest && txdesc.block && txdesc.block.height > 0) {
+            let conf = latest.height - txdesc.block.height + 1
+            if(conf > 0) confirmations = conf
+        }
+    }
+
+    // the raw path segment is echoed back in the crumb and <title>
+    let hx_esc = escapeHtml(hx)
+
     let pdata = {
-        hx: hx,
-        title: hx + " - Tx",
+        hx: hx_esc,
+        title: hx_esc + " - Tx",
         toThousands: number.toThousands,
         trsinfo: txdesc,
+        confirmations: confirmations,
+        feerate: feerate,
         splitdias(ds) {
             ds = (ds || '') + ''
             let res = [];

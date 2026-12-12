@@ -24,48 +24,44 @@ function doHeaderSearch(ss) {
     if (ss) {
         if (ss.replace(/[WTYUIAHXVMEKBSZN\,]+/ig, "")=="") {
             if(ss.length == 6){
-                // alert("钻石字面值")
                 window.open('/diamond/'+ss)
             }else if(ss.length >= 6 + 1 + 6){
-                // alert("钻石列表")
                 window.open('/diamond-views?name='+ss)
             }
         }else if( ss[0]=="#" && parseInt(ss.substr(1)) > 0){
-            // alert("钻石序号")
             window.open('/diamond/'+ss.substr(1))
         }else if (parseInt(ss) > 0 && ss.replace(/[0-9]+/,'')=='') {
-            // alert("区块高度")
             window.open('/block/'+ss)
         }else if (ss.replace(/[0-9a-fA-F]+/gi,'')=='') {
             if (ss.length==2*16) {
-                // alert("通道id")
                 window.open('/channel/'+ss)
-            }else if (ss.length==2*18) {
-                // alert("线性锁仓合约")
-                window.open('/lockbls/'+ss)
-            }else if (ss.length==2*14) {
-                // alert("钻石系统借贷")
-                window.open('/hacdlend/'+ss)
-            }else if (ss.length==2*15) {
-                // alert("比特币系统借贷")
-                window.open('/btclend/'+ss)
-            }else if (ss.length==2*17) {
-                // alert("钻石和比特币用户借贷")
-                window.open('/usrlend/'+ss)
+            }else if (ss.length==2*14 || ss.length==2*15 || ss.length==2*17 || ss.length==2*18) {
+                // 2*14 hacdlend / 2*15 btclend / 2*17 usrlend / 2*18 lockbls:
+                // no such views in routes.js, these used to open bare 404 pages
+                alert(lang.header.query_unsupported)
+                return
             }else if (ss.length==2*32) {
                 if(ss.substr(0,4)=='0000'){
-                    // alert("区块哈希")
                     window.open('/block/'+ss)
                 }else{
-                    // alert("交易hx")
                     window.open('/tx/'+ss)
                 }
             }
          }else if (ss.length>=31&&ss.length<=34) {
-            // alert("账户地址")
-            window.open('/address/'+ss)
+            // contract address or wallet address? probe the indexer,
+            // any failure (no record / hascan down) falls back to the address page
+            apiget('/api/contract', { address: ss }, function(d){
+                // /api/contract answers {ret:0, contract: obj|null, …} — contract key, no list
+                if(d && d.contract){
+                    window.open('/contract/'+ss)
+                }else{
+                    window.open('/address/'+ss)
+                }
+            }, function(){
+                window.open('/address/'+ss)
+            })
         }else{
-            alert("Unrecognized query content!")
+            alert(lang.header.query_unrecognized)
         }
         
     }

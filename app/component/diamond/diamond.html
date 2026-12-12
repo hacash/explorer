@@ -40,7 +40,7 @@
                     [:}:]
                     </ul>
                     [:}else{:]
-                    <i style="color: #aaa;">None</i>
+                    <i style="color: #aaa;">[:=lang.common.none || "None":]</i>
                     [:}:]
                 </div>
                 <div class="row">
@@ -99,15 +99,15 @@
                                 <div class="oh h8"></div>
                                 <div class="oh h9"></div>
                                 <div class="meta">
-                                    <div class="blk">···[:=diamond.born.hash.slice(-20):]<br/>BORN BLOCK: <b>[:=diamond.born.height:]</b></div>
+                                    <div class="blk">···[:=diamond.born.hash.slice(-20):]<br/>[:=lang.diamond.born_block || "BORN BLOCK":]: <b>[:=diamond.born.height:]</b></div>
                                     <div class="clb"></div>
                                     <div class="num">[:=diamond.number:]</div>
                                     <div class="dn">[:=diamond.name:]</div>
-                                    <p class="lgn">LIFE GENES</p>
+                                    <p class="lgn">[:=lang.diamond.life_gene || "LIFE GENES":]</p>
                                     <p class="lg"></p>
                                     <div class="vg"></div>
-                                    <p class="gmn">LIFE GAME CODE</p>
-                                    <p class="bid">BID: ㄜ[:=diamond.bid_fee:]<br/>[:=diamond.miner.substr(0, 12):]···</p>
+                                    <p class="gmn">[:=lang.diamond.life_game_code || "LIFE GAME CODE":]</p>
+                                    <p class="bid">[:=lang.diamond.bid || "BID":]: ㄜ[:=diamond.bid_fee:]<br/>[:=diamond.miner.substr(0, 12):]···</p>
                                     <div class="cll"></div>
                                 </div>
                             </div>
@@ -124,8 +124,12 @@
             </div>
         </div>
         [:}else{:]
-        <div class="notfind">
-            <p>[:=lang.diamond.notfind || "对不起，钻石暂不存在":]</p>
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.notfind || "Not Found":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.diamond.notfind || "Sorry, the diamond does not exist yet":]</p>
+                <p class="hmlk"><a class="gbtn" href="/">[:=lang.common.back_home || "Back Home":]</a></p>
+            </div>
         </div>
         [:}:]
     </div>

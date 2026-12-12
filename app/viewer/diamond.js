@@ -5,6 +5,16 @@ const fullnode = koappx.model('fullnode');
 const number = koappx.util('number');
 
 
+function escapeHtml(v) {
+    return (v === undefined || v === null ? '' : v + '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+}
+
+
 
     
 exports.components = [
@@ -33,11 +43,27 @@ exports.datas = async function(cnf, ctx)
     // console.log(diaobj)
     if(!diaobj || !diaobj.name) {
         diaobj = null // not find
+    }else{
+        // X1: inscription contents are arbitrary user-supplied on-chain text
+        // and the template prints them raw, so escape each item at the data exit
+        if(Array.isArray(diaobj.inscriptions)) {
+            diaobj.inscriptions = diaobj.inscriptions.map(ins => escapeHtml(ins))
+        }
+        // structured twin of the same data (content is user text as well)
+        if(Array.isArray(diaobj.inscription_items)) {
+            diaobj.inscription_items = diaobj.inscription_items.map(it =>
+                (it && typeof it == 'object' && it.content != undefined)
+                    ? Object.assign({}, it, { content: escapeHtml(it.content) })
+                    : it)
+        }
     }
 
+    // the raw path segment is echoed back in the crumb and <title>
+    let diaid_esc = escapeHtml(diaid)
+
     let pdata = {
-        diaid: diaid,
-        title: diaid + " - Diamond",
+        diaid: diaid_esc,
+        title: diaid_esc + " - Diamond",
         toThousands: number.toThousands,
         diamond: diaobj,
     }

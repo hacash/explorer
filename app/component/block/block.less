@@ -1,8 +1,6 @@
 
 
-
 #block{
-
 
     a{
         word-break: break-all;
@@ -11,6 +9,38 @@
     }
     a:hover{
         text-decoration: underline;
+    }
+
+    // A5 height-jump bar under the breadcrumb; wraps on narrow screens,
+    // theme via the shared :root/body.dark tokens.
+    .jumpbar{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0 0 14px;
+        .jinput{
+            flex: 1 1 220px;
+            width: 260px;
+            min-width: 0;
+            max-width: 420px;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid var(--ln, #aaaaaa66);
+            border-radius: var(--card-radius, 4px);
+            background-color: var(--input-bg, #ffffffbb);
+            color: var(--input-tx, #333);
+            font-size: var(--fs-str, 13px);
+            &::placeholder{
+                color: var(--txt-faint, #9aa8b1);
+            }
+            &:focus{
+                border-color: var(--ln-strong, rgba(125, 138, 150, 0.5));
+            }
+        }
+        .jumpbtn{
+            flex: 0 0 auto;
+        }
     }
 
     .info{
@@ -45,6 +75,57 @@
             }
         }
 
+        // A5 prev/next height buttons at the card bottom; prev sits left,
+        // next is pushed right (also when it is the only one, e.g. block 0)
+        .bnav{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 12px 16px;
+            border-top: 1px dashed var(--ln-weak, #88888844);
+            .nbtn{
+                display: inline-block;
+                padding: 6px 14px;
+                border: 1px solid var(--ln, #aaaaaa66);
+                border-radius: var(--card-radius, 4px);
+                background-color: var(--bg-soft, rgba(125, 138, 150, 0.10));
+                color: var(--txt-sub, #666);
+                font-size: var(--fs-str, 13px);
+                &:hover{
+                    background-color: var(--bg-hover, rgba(125, 138, 150, 0.20));
+                    color: var(--txt-main, #333);
+                    text-decoration: none;
+                }
+                &.next{
+                    margin-left: auto;
+                }
+            }
+        }
+
+    }
+
+    // B2s "block summary" stat chips; values are server-built formatted
+    // strings, the row wraps on narrow screens without horizontal overflow.
+    .summary{
+        .sumchips{
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 10px;
+            .chip{
+                display: inline-block;
+                padding: 3px 10px;
+                border-radius: 4px;
+                background: var(--bg-soft, #eee);
+                border: 1px solid var(--ln-weak, #88888844);
+                color: var(--txt-sub, #666);
+                font-size: 13px;
+                b{
+                    color: var(--txt-main, #444);
+                    font-size: 14px;
+                }
+            }
+        }
     }
 
     .trslist{
@@ -68,18 +149,4 @@
 
     }
 
-
-
-
-    .notfind{
-        display: block;
-        margin: 40px;
-        padding: 40px;
-        text-align: center;
-        border: 1px #bbb dashed;
-        p{
-            color: #996;
-            font-size: 20px;
-        }
-    }
 }

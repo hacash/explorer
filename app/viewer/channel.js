@@ -4,6 +4,16 @@ const fullnode = koappx.model('fullnode');
 
 const number = koappx.util('number');
 
+// html-escape user-controlled strings at the data exit (tppl `[:=x:]` does NOT escape)
+function escapeHtml(v) {
+    return (v === undefined || v === null ? '' : v + '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+}
+
 
 
     
@@ -33,8 +43,8 @@ exports.datas = async function(cnf, ctx)
     }
 
     let pdata = {
-        chid: chid,
-        title: chid + " - Channel",
+        chid: escapeHtml(chid),
+        title: escapeHtml(chid) + " - Channel",
         toThousands: number.toThousands,
         channel: chobj,
     }

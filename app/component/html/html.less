@@ -193,3 +193,44 @@ body.dark {
 }
 
 
+// ---- A9: hover copy button & relative time ----
+
+// singleton floating button shown near a hovered .hx/.addr/.addrstr/.ctr
+// element (positioned against the document, so no layout inside targets)
+.copybtn {
+    position: absolute;
+    z-index: 99;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background-color: var(--bg-soft);
+    border: 1px solid var(--ln);
+    color: var(--txt-sub);
+    font-size: 11px;
+    font-style: normal;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    &:hover {
+        color: var(--txt-main);
+        background-color: var(--bg-hover);
+    }
+    // "copied" feedback state (1.5s), readable on both themes
+    &.okd {
+        color: var(--good);
+        border-color: var(--good);
+    }
+}
+
+// appended relative-time element: empty until JS fills it, so the "·"
+// separator only shows once there is text (no-JS rendering untouched)
+.ago {
+    font-style: normal;
+    color: var(--txt-dim);
+    &:not(:empty)::before {
+        content: '·';
+        margin: 0 4px;
+        color: var(--txt-faint);
+    }
+}
+
+

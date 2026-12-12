@@ -1,0 +1,54 @@
+
+<script>
+    var asset_serial = "[:=serial:]";
+</script>
+
+<div id="asset" class="ppage" v-cloak>
+    <div class="container">
+        <p class="crumb">
+            <a href="/">[:=lang.common.index_page || "首页":]</a>
+            <i>/</i>
+            <span>[:=lang.asset.asset_title || "资产":] #[:=serial:]</span>
+        </p>
+        [: if(this.have){ :]
+        <div class="pcard info">
+            <h3 class="hdtt">[:=lang.asset.asset_intro || "资产概要":]</h3>
+            <div class="content">
+                <div class="wbox">
+                    <p class="li">[:=lang.asset.serial || "Serial":]: <b>#[:=serial:]</b></p>
+                    <p class="li">[:=lang.asset.ticket || "Ticket":]: <b>[:=v.ticket:]</b></p>
+                    <p class="li">[:=lang.asset.name || "Name":]: <b>[:=v.name:]</b></p>
+                    <p class="li">[:=lang.asset.decimals || "Decimals":]: <b>[:=v.decimal:]</b></p>
+                    <p class="li">[:=lang.asset.supply || "Supply":]: <b>[:=v.supply:]</b>
+                    [: if(v.supply_chain){ :]
+                        <i class="srctt">[:=lang.asset.supply_from_chain || "（链上数据）":]</i>
+                    [: } :]
+                    </p>
+                </div>
+                <div class="wbox">
+                    <p class="li">[:=lang.asset.issuer || "Issuer":]:
+                        [: if(v.issuer){ :]
+                        <a class="addr" target="_blank" href="/address/[:=v.issuer:]">[:=v.issuer:]</a>
+                        [: } else { :]
+                        <b>-</b>
+                        [: } :]
+                    </p>
+                    <p class="li">[:=lang.asset.issue_height || "发行高度":]:
+                        [: if(v.height){ :]
+                        <a class="block" target="_blank" href="/block/[:=v.height:]">[:=v.height:]</a>
+                        [: } else { :]
+                        <b>-</b>
+                        [: } :]
+                    </p>
+                    <p class="li">[:=lang.asset.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost : '-' :]</b></p>
+                    <p class="li">[:=lang.asset.chain_meta || "链上 metadata":]: <b>[:=v.meta:]</b></p>
+                </div>
+            </div>
+        </div>
+        [: } else { :]
+        <div class="notfind">
+            <p>[:=lang.asset.not_found || "未找到该资产":]</p>
+        </div>
+        [: } :]
+    </div>
+</div>

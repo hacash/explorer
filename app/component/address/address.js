@@ -3,6 +3,7 @@
 
 ;VueCreateAppCommon('address', {
     address: '',
+    assets: [],
     trstype: 'all',
     cointrs: null,
     trspage: 0,
@@ -10,7 +11,7 @@
     trsifmore: false,
     trsfirstbtn: true,
     ranking_api_url: "",
-    all_diamond_names: "",
+    dmdns: [],
     optlogs: null,
     colpage: 0,
     collimit: 20,
@@ -18,11 +19,49 @@
     colfirstbtn: true,
     ckvdmnas: '',
 },{
+    formatDate, // global from html.js; formats the indexer first-seen timestamp
     init(){
         let t = this
         t.address = window.address
+        // HIP-20 holdings injected by the server (viewer/address.js)
+        t.assets = Array.isArray(window.addr_assets) ? window.addr_assets : []
+        // diamond names injected by the server (viewer/address.js): the
+        // concatenated name string, 6 chars per diamond. Split and render as
+        // links; whitelist the on-chain charset as defense in depth (Vue
+        // interpolation escapes anyway). The viewer already capped the string
+        // at 200 names, the "N more" note is rendered server-side.
+        let ds = typeof window.addr_diamonds == 'string' ? window.addr_diamonds : ''
+        , dmdns = []
+        for(let i = 0; i + 6 <= ds.length && dmdns.length < 200; i += 6) {
+            let nm = ds.substr(i, 6)
+            if(/^[WTYUIAHXVMEKBSZN]{6}$/.test(nm)) {
+                dmdns.push(nm)
+            }
+        }
+        t.dmdns = dmdns
     },
-    
+
+    // Format a HIP-20 balance: amount is the on-chain integer string, decimal
+    // the asset's fraction digits. decimal > 0 -> amount / 10^decimal with
+    // trailing zeros trimmed, thousands separated; null/0 -> raw amount.
+    // Pure string math: no float precision loss on large supplies.
+    fmtAssetAmt: function(amount, decimal) {
+        let n = (amount === undefined || amount === null) ? '' : (amount + '').replace(/[^0-9]/g, '')
+        if(n === '') {
+            return (amount === undefined || amount === null) ? '' : toThousands(amount)
+        }
+        let d = parseInt(decimal)
+        if(!(d > 0)) {
+            return toThousands(n)
+        }
+        if(n.length <= d) {
+            n = new Array(d + 2 - n.length).join('0') + n // left pad, keep one int digit
+        }
+        let intp = n.substring(0, n.length - d)
+        , decp = n.substring(n.length - d).replace(/0+$/, '')
+        return toThousands(intp) + (decp ? '.' + decp : '')
+    },
+
     dotrstype: function(){
         let t = this
         , oldtt = t.trstype
@@ -90,31 +129,7 @@
             t.trsifmore = list.length == t.trslimit ? true : false
         })
     },
-    
-    alldiamondnames: function(){
-        let that = this
-        apiget("/api/account/balance", {
-            address: that.address,
-        }, function(data){
-            if(data && data.list.length > 0) {
-                let dialist = data.list[0].diamonds
-                , dias = "<i>"
-                , dianum = 0;
-                for(let i=0; i+6<=dialist.length; i+=6) {
-                    if(i==0){
-                        dias += dialist.substr(i, 6)
-                    }else{
-                        dias += "</i>,<i>" +dialist.substr(i, 6)
-                    }
-                    dianum ++;
-                }
-                that.all_diamond_names = dias + "</i>"
-            }else{
-                that.all_diamond_names = "-"
-            }
-        })
-    },
-    
+
     chdmsvsl: function(){
         let dms = this.ckvdmnas.replace(/[^WTYUIAHXVMEKBSZN\,]+/ig, "")
         dms = dms.replace(/^\,+|\,+$/ig, '')

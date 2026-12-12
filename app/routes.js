@@ -9,6 +9,8 @@ module.exports = {
     '/channel/:chid': 'VIEW:channel',
     '/diamond-views/:page': 'VIEW:diaviews',
     '/diamond-views': 'VIEW:diaviews',
+    '/asset/:serial': 'VIEW:asset',
+    '/contract/:address': 'VIEW:contract',
     
 
 
@@ -16,7 +18,11 @@ module.exports = {
     '/api/account/balance': 'api/account/balance',
     //
     '/api/total/supply': 'api/total/supply',
-    '/api/ecosystem/overview': 'api/ecosystem/overview',
+    '/api/assets': 'api/assets',
+    '/api/contracts': 'api/contracts',
+    '/api/asset': 'api/asset',
+    '/api/contract': 'api/contract',
+    '/api/contract/updates': 'api/contract/updates',
     '/api/hashrate/charts': 'api/hashrate/charts',
     '/api/diamond/bidding': 'api/diamond/bidding',
     '/api/diamond/views': 'api/diamond/views',
@@ -34,6 +40,20 @@ module.exports = {
     '/api/total/current_circulation_number': 'api/total/current_circulation_number',
     '/api/total/hacd_circulation_number': 'api/total/hacd_circulation_number',
     '/api/total/total_reward_number': 'api/total/total_reward_number',
+
+
+    // 404 catch-alls: must stay at the end, object key order == registration
+    // order, so every specific route above always wins over these
+    //
+    // unmatched /api/* -> JSON instead of koa's plain-text 404
+    '/api/(.*)': 'api/notfound',
+    //
+    // unmatched pages -> styled 404 view. The group only matches paths whose
+    // LAST segment contains no dot: koappx mounts koa-static AFTER the router
+    // (no defer), so a plain '/(.*)' catch-all would intercept /jscss/*.css|js,
+    // /jslib/*, /font/*, /favicon.ico and break every page's assets. Dotted
+    // paths fall through to the static server exactly as they did before.
+    '/(.*/[^.]*|[^.]*)': 'VIEW:notfound',
 
 }
     

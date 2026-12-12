@@ -1,7 +1,21 @@
 
+<script>
+    // client-side lang data for the jump-input validation in block.js
+    // (header.html owns the global `lang` object; merge into it, never
+    // overwrite — same pattern as the header/contract/address globals)
+    var lang = window.lang || {};
+    lang.block = lang.block || {};
+    lang.block.jump_invalid = '[:=lang.block.jump_invalid || "Please enter a block height or a 64-character block hash":]';
+
+</script>
+
 <div id="block" class="ppage" v-cloak>
     <div class="container">
         <p class="crumb"><a href="/">[:=lang.common.index_page || "首页":]</a><i>/</i><span>[:=lang.block.block || "区块":] - [:=blkid:]</span></p>
+        <div class="jumpbar">
+            <input class="jinput" type="text" v-model="jump_str" @keyup="jumpKeyEnter" placeholder="[:=lang.block.jump_to || "Height or block hash":]">
+            <button type="button" class="gbtn jumpbtn" @click="jumpGo">[:=lang.block.jump_btn || "Jump":]</button>
+        </div>
         [:if(this.block_intro){:]
         <div class="pcard info">
             <h3 class="hdtt">[:=lang.block.block_intro || "区块概要":]</h3>
@@ -17,12 +31,34 @@
                     <i class="time">（{{formatDate(new Date([:=block_intro.timestamp:]*1000), 'yyyy-MM-dd hh:mm:ss')}}）</i>
                     </b>
                 </p>
-                <p class="row"><label>[:=lang.block.rwdmsg || "Coinbase消息":]: </label>[:if(block_intro.message){:]<b style="color: sienna;">[:=block_intro.message:]</b>[:}else{:]<b style="color: gray;">unknown</b>[:}:]</p>
+                <p class="row"><label>[:=lang.block.rwdmsg || "Coinbase消息":]: </label>[:if(block_intro.message){:]<b style="color: sienna;">[:=block_intro.message:]</b>[:}else{:]<b style="color: gray;">[:=lang.block.msg_unknown || "unknown":]</b>[:}:]</p>
                 <p class="row"><label>[:=lang.block.reward || "区块奖励":]: </label><b>ㄜ[:=block_intro.reward:]</b></p>
                 <p class="row"><label>[:=lang.block.rwdaddr || "奖励地址":]: </label><a class="addr" target="_blank" href="/address/[:=block_intro.miner:]">[:=block_intro.miner:]</a></p>
                 <p class="row"><label>[:=lang.block.txcount || "交易数量":]: </label><b>[:=block_intro.transaction:]</b></p>
             </div>
+            [: if(nav_prev !== null || nav_next !== null){ :]
+            <div class="bnav">
+                [: if(nav_prev !== null){:]
+                <a class="nbtn prev" href="/block/[:=nav_prev:]">← [:=lang.block.prev_height || "Height -1":]</a>
+                [:}:]
+                [: if(nav_next !== null){:]
+                <a class="nbtn next" href="/block/[:=nav_next:]">[:=lang.block.next_height || "Height +1":] →</a>
+                [:}:]
+            </div>
+            [:}:]
         </div>
+        [: if(sumchips && sumchips.length>0){ :]
+        <div class="pcard summary">
+            <h3 class="hdtt">[:=lang.block.sum_title || "本区块摘要":]</h3>
+            <div class="content">
+                <p class="sumchips">
+                [: for(var i in sumchips){ var c = sumchips[i]; var lbl = lang.block[c.lk] || c.lt; :]
+                    <span class="chip">[: if(c.pre){ :][:=lbl:] <b>[:=c.v:]</b>[: }else{ :]<b>[:=c.v:]</b> [:=lbl:][: } :]</span>
+                [:}:]
+                </p>
+            </div>
+        </div>
+        [:}:]
         <div class="pcard trslist">
             <h3 class="hdtt">⇆ [:=lang.block.txlist || "交易列表":]</h3>
             [: var hxs = block_intro.tx_hash_list; :]
@@ -32,13 +68,17 @@
                 <p class="row"><label>[:=(++i):]</label><a target="_blank" href="/tx/[:=one:]">[:=one:]</a></p>
             [:}:]
             [:}else{:]
-                <p class="row r1"><b>- none -</b></p>
+                <p class="row r1"><b>[:=lang.common.none || "- none -":]</b></p>
             [:}:]
             </div>
         </div>
         [:}else{:]
-        <div class="notfind">
-            <p>[:=lang.block.notfind || "对不起，找不到要查询的区块":]</p>
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.notfind || "未找到查询对象":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.common.notfind_desc || "对不起，找不到要查询的区块或交易，请检查输入是否正确":]</p>
+                <p class="hmlk"><a class="gbtn" href="/">[:=lang.common.back_home || "返回首页":]</a></p>
+            </div>
         </div>
         [:}:]
     </div>

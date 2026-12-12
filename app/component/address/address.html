@@ -1,10 +1,21 @@
 <script>
      var address = "[:=address:]";
+     var addr_assets = [:=json_assets:];
+     var addr_diamonds = [:=json_diamonds:];
 </script>
 
 <div id="address" class="ppage" v-cloak>
     <div class="container">
-        <p class="crumb"><a href="/">[:=lang.common.index_page || "首页":]</a><i>/</i><span>[:=lang.address.address || "地址":] - [:=address:]</span></p>
+        <p class="crumb"><a href="/">[:=lang.common.index_page || "首页":]</a><i>/</i><span>[:=lang.address.address || "地址":] - <span class="addrstr">[:=address:]</span></span></p>
+        [: if(invalid){ :]
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.invalid_input || "地址格式不正确或不存在":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.common.invalid_input_desc || "请检查地址是否输入正确，地址由字母和数字组成，区分大小写":]</p>
+                <p class="hmlk"><a class="gbtn" href="/">[:=lang.common.back_home || "返回首页":]</a></p>
+            </div>
+        </div>
+        [: } else { :]
         <div class="pcard info">
             <h3 class="hdtt">[:=lang.address.address_intro || "概要":]</h3>
             <div class="content">
@@ -18,21 +29,68 @@
                     <p class="li">[:=lang.address.miner_blk_rwd || "共获得区块奖励":]: <b>ㄜ[:=toThousands(cnt.block_reward||0):]</b></p>
                     <p class="li">[:=lang.address.miner_fee_use || "消耗HAC费用":]: <b>ㄜ[:=toThousands((cnt.used_fee||0.0).toFixed(4)):]</b>
                     </p>
+                    <p class="li">[:=lang.address.first_seen || "首次记录时间（索引）":]: <b>[: if(cnt.timestamp > 0){ :]{{formatDate(new Date([:=cnt.timestamp:]*1000), 'yyyy-MM-dd')}}[: } else { :]-[: } :]</b></p>
                 </div>
             </div>
         </div>
+
+        [: if(assets && assets.length > 0){ :]
+            <div class="pcard assets">
+                <h3 class="hdtt">✦ [:=lang.address.assets_title || "HIP-20 资产":]</h3>
+                <div class="content">
+                    <table class="datas" cellspacing="0">
+                        <tr>
+                            <th><label>[:=lang.address.asset_name || "资产":]</label></th>
+                            <th><label>[:=lang.address.asset_amount || "余额":]</label></th>
+                            <th><label>[:=lang.address.asset_serial || "Serial":]</label></th>
+                        </tr>
+                        <tr :class="{row:1,r0:i==0}" v-for="(one, i) in assets">
+                            <td class="aname">
+                                <span v-if="one.metadata === false">Asset #{{one.serial}}</span>
+                                <span v-else>{{one.name}}<i v-if="one.ticket" class="ticket"> ({{one.ticket}})</i></span>
+                            </td>
+                            <td class="amt"><b>{{fmtAssetAmt(one.amount, one.decimal)}}</b></td>
+                            <td><a class="serial" target="_blank" :href="'/asset/'+one.serial">#{{one.serial}}</a></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        [: } :]
+
+        [: if(contract){ :]
+            <div class="pcard contract">
+                <h3 class="hdtt">▣ [:=lang.address.contract_title || "合约":]</h3>
+                <div class="content">
+                    <div class="cwrap">
+                        <div class="wbox">
+                            <p class="li">[:=lang.address.block || "区块":]: <b><a class="blk" target="_blank" href="/block/[:=contract.height:]">[:=contract.height:]</a></b></p>
+                            <p class="li">[:=lang.address.contract_nonce || "Nonce":]: <b>[:=contract.nonce || 0:]</b></p>
+                            <p class="li">[:=lang.address.contract_code_size || "Code size":]: <b>[:=contract.code_size || 0:]</b> [:=lang.contract.bytes || "Bytes":]</p>
+                        </div>
+                        <div class="wbox">
+                            <p class="li">[:=lang.address.contract_deployer || "部署者":]: <b>[: if(contract_deployer){ :]<a class="dep" target="_blank" href="/address/[:=contract_deployer:]">[:=contract_deployer:]</a>[: } else { :]-[: } :]</b></p>
+                            <p class="li gbox"><a class="golink" href="/contract/[:=address:]" target="_blank">[:=lang.address.contract_detail || "查看合约详情":] <i>→</i></a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        [: } :]
 
         [: if(bls.diamond > 0){ :]
             <div class="pcard diamond">
                 <h3 class="hdtt">❂ [:=lang.address.dia_check || "钻石":]</h3>
                 <div class="content">
-                    <div class="ckdms" v-if="all_diamond_names">
+                    <div class="ckdms">
                         <label>[:=lang.address.check_diamonds_visual || "查看钻石可视化":]:</label>
                         <input v-model="ckvdmnas" placeholder="HACD Names with comma separated, max 200" />
                         <button @click="chdmsvsl">[:=lang.address.check || "查看":]</button>
                     </div>
-                    <button @click="alldiamondnames" class="btn" v-if="all_diamond_names==''">[:=lang.address.check_all_diamond_names || "查看所有钻石名称":]</button>
-                    <p class="alldmdns" v-if="all_diamond_names" style="word-break: break-all;" v-html="all_diamond_names"></p>
+                    <p class="alldmdns" v-if="dmdns.length > 0">
+                        <a class="dmn" v-for="(name, i) in dmdns" :key="i" target="_blank" :href="'/diamond/'+name">{{name}}</a>
+                    </p>
+                    [: if(bls.diamonds && bls.diamonds.length > 200*6) { :]
+                        <p class="dmore">[:= (lang.address.dia_not_shown || "还有 {n} 枚未显示").replace("{n}", Math.floor(bls.diamonds.length/6) - 200) :]</p>
+                    [: } :]
                 </div>
             </div>
         [: } :]
@@ -89,7 +147,8 @@
                 <button @click="loadoptlogs" class="btn" v-if="colfirstbtn">[:=lang.address.check_operate_action_logs || "查看金融操作记录":]</button>
             </div>
         </div>
-        
+        [: } :]
+
 
 
     </div>

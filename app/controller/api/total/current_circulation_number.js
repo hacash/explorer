@@ -12,6 +12,8 @@ module.exports = async function(cnf, ctx){
         return;
     }
 
+    // raw res.end bypasses koa: mark success explicitly (koa default status is 404)
+    ctx.res.statusCode = 200;
     ctx.res.end(cc + '')
 
 }

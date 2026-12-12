@@ -153,7 +153,7 @@ async function queryRecentBlocks() {
         nextloop_blocks = doInsert(nextloop_blocks)
     } while(nextloop_blocks.length>0 && nextloop_counts < 6)
     for(var i in nextloop_blocks){
-        recentblockscahce.push(nextloop_blocks[i]) // 孤块
+        recentblockscahce.push(nextloop_blocks[i]) // orphan block
     }
 
     // set hi
@@ -182,10 +182,10 @@ setInterval(queryRecentBlocks, 1000*17)
 
 exports.get_recent_blocks = async function(clean_cache){
     if(clean_cache){
-        recentblockscahce = [] // 清除缓存
+        recentblockscahce = [] // clear cache
     }
     if(recentblockscahce.length){
-        return recentblockscahce // 返回缓存
+        return recentblockscahce // return cache
     }
     return await queryRecentBlocks()
 }

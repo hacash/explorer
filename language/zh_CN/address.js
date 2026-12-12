@@ -9,6 +9,7 @@ module.exports = {
     miner_dia_num: "挖出钻石数量",
     miner_blk_rwd: "共获得区块奖励",
     miner_fee_use: "消耗HAC费用",
+    first_seen: "首次记录时间（索引）",
 
     trsamt: "转账",
     notcoinbase: "不含Coinbase",
@@ -26,9 +27,19 @@ module.exports = {
     show_trs_btn: "查看转账记录",
 
     dia_check: "钻石",
-    check_all_diamond_names: "查看所有钻石名称",
+    dia_not_shown: "还有 {n} 枚未显示",
     check_diamonds_visual: "通过钻石名称查看钻石可视化",
     check: "查看",
+
+    assets_title: "HIP-20 资产",
+    asset_name: "资产",
+    asset_amount: "余额",
+    asset_serial: "Serial",
+    contract_title: "合约",
+    contract_nonce: "Nonce",
+    contract_code_size: "代码大小",
+    contract_deployer: "部署者",
+    contract_detail: "查看合约详情",
 
     cha_check: "金融操作记录",
     cha_time: "操作时间",

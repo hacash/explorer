@@ -12,6 +12,7 @@ app/datas/*.*
 static/datas/*.*
 
 *_bnk/
+*.loc/
 
 
 # Node

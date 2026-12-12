@@ -9,6 +9,7 @@ module.exports = {
     miner_dia_num: "Diamond Mined",
     miner_blk_rwd: "Block Reward",
     miner_fee_use: "Tx Fee",
+    first_seen: "First seen (indexer)",
 
     trsamt: "Transfer",
     notcoinbase: "Without Coinbase",
@@ -26,9 +27,19 @@ module.exports = {
     show_trs_btn: "Check transfer logs",
 
     dia_check: "Diamonds",
-    check_all_diamond_names: "Check all diamond names",
+    dia_not_shown: "and {n} more diamonds not shown",
     check_diamonds_visual: "View HACD visualizations by name",
     check: "Check",
+
+    assets_title: "HIP-20 Assets",
+    asset_name: "Asset",
+    asset_amount: "Balance",
+    asset_serial: "Serial",
+    contract_title: "Contract",
+    contract_nonce: "Nonce",
+    contract_code_size: "Code size",
+    contract_deployer: "Deployer",
+    contract_detail: "Contract Details",
 
     cha_check: "Operate action logs",
     cha_time: "Time",

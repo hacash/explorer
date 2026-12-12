@@ -1,9 +1,15 @@
 
 
 <script>
-    var dvhip = [:=this.dvhip||5:] 
+    var dvhip = [:=this.dvhip||5:]
       , theme = [:=this.theme||1:]
       ;
+    // client-side lang data for header.js (no global lang exists in /jscss bundles,
+    // server-rendered here; same pattern as contract.html / address.html globals)
+    var lang = { header: {
+        query_unsupported: '[:=lang.header.query_unsupported || "Unsupported query target":]',
+        query_unrecognized: '[:=lang.header.query_unrecognized || "Unrecognized query content!":]',
+    } }
 
 </script>
 
@@ -32,6 +38,8 @@
             <a class="nv" href="#hacdvs">[:=lang.header.navs[2]:]</a>
             <a class="nv" href="#ly2ch">[:=lang.header.navs[3]:]</a>
             <a class="nv" href="#holders">[:=lang.header.navs[4]:]</a>
+            <a class="nv" href="#assets">[:=lang.header.navs[5]:]</a>
+            <a class="nv" href="#contracts">[:=lang.header.navs[6]:]</a>
         </div>
     </div>
 </div>

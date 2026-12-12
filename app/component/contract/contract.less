@@ -1,0 +1,159 @@
+
+#contract{
+
+    a{
+        word-break: break-all;
+        color: var(--link, #3c78c2);
+        &:hover{
+            text-decoration: underline;
+        }
+    }
+
+    .info, .balance{
+        .content{
+            display: flex;
+            justify-content: space-between;
+        }
+        .li{
+            font-size: 12px;
+            color: var(--txt-faint, #999);
+            line-height: 30px;
+            b{
+                color: var(--txt-main, #333);
+                font-size: 13px;
+                padding-left: 10px;
+            }
+            .addrstr, .addr, .block{
+                padding-left: 10px;
+                font-size: 13px;
+            }
+        }
+    }
+
+    .updates{
+        .datas{
+            margin: auto;
+            border-collapse: collapse;
+            width: 100%;
+            tr.hd{
+                th{
+                    text-align: left;
+                    padding: 6px 5px;
+                    color: var(--txt-faint, #999);
+                    font-size: 12px;
+                    font-weight: normal;
+                    border-bottom: 1px solid var(--ln-weak, #88888844);
+                }
+            }
+            th, td {
+                padding: 8px 5px;
+            }
+            td{
+                border-top: 1px dashed var(--ln-weak, #88888844);
+                word-break: break-all;
+                b{
+                    color: var(--txt-main, #333);
+                    font-size: 13px;
+                }
+                i{
+                    font-style: normal;
+                    color: var(--txt-faint, #bbb);
+                }
+                .block{
+                    color: cadetblue;
+                    &:hover{
+                        text-decoration: underline;
+                    }
+                }
+            }
+            td.num{
+                text-align: right;
+            }
+            th:last-child, td:last-child{
+                text-align: right;
+            }
+        }
+        .upsempty{
+            text-align: center;
+            font-size: 12px;
+            color: var(--txt-faint, #bbb);
+            padding: 10px 0;
+        }
+        .ok{
+            text-align: center;
+            font-size: 12px;
+            color: var(--txt-faint, #bbb);
+        }
+        .pmore{
+            display: block;
+            text-align: center;
+            padding: 10px 0 0 0;
+            .button{
+                display: inline-block;
+                color: var(--link, cadetblue);
+                font-size: 14px;
+                line-height: 14px;
+                padding: 8px 20px;
+                border-radius: var(--card-radius, 4px);
+                cursor: pointer;
+                background-color: var(--bg-softer, transparent);
+                border: 1px solid var(--ln, cadetblue);
+                &:hover{
+                    background-color: var(--bg-hover, transparent);
+                    box-shadow: none;
+                }
+                span {
+                    font-size: 12px;
+                    line-height: 14px;
+                }
+            }
+        }
+    }
+
+    .notfind{
+        display: block;
+        margin: 40px;
+        padding: 40px;
+        text-align: center;
+        border: 1px dashed var(--ln, #bbb);
+        p{
+            color: var(--hdtt-tx, #996);
+            font-size: 20px;
+        }
+    }
+}
+
+
+@media screen and (max-width: @mobile_width)  {
+
+#contract{
+    .info, .balance {
+        .content {
+            display: block;
+            .wbox {
+                display: block;
+            }
+        }
+    }
+    .updates{
+        .content {
+            table, tr, td {
+                display: block;
+            }
+            tr.hd{
+                display: none;
+            }
+            td{
+                border: none;
+                b {
+                    margin: 0;
+                }
+            }
+            td.num, th:last-child, td:last-child {
+                text-align: left;
+            }
+        }
+    }
+}
+
+}

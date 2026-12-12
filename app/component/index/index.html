@@ -1,5 +1,5 @@
 [:
-    var iscn = lang.useset == 'zh';
+    var iscn = (lang.useset||'').indexOf('zh') === 0;
 :]
 
 <script src="/jslib/diamondgene.min.js?v=1"></script>
@@ -116,50 +116,89 @@
 </div>
 
 
-<!----------- Istanbul ecosystem ------------->
+<!----------- indexed assets ------------->
 
-<div id="ecosystem" class="mtable mbfix" v-cloak>
+
+<a name="assets"></a>
+<div id="assets" class="mtable mbfix" v-cloak>
     <div class="container">
         <div class="wrap">
-            <h1 class="pt">Istanbul Upgrade Ecosystem <span class="tv">{{upgradeStatus()}}</span></h1>
-            <div class="con" v-if="loaded">
-                <div class="eco-summary">
-                    <div><label>Assets Issued</label><b>{{toThousands(d.created_asset || 0)}}</b><small>assets</small></div>
-                    <div><label>Asset Protocol Burn</label><b>{{formatHac(d.burned_asset_issue)}}</b><small>HAC</small></div>
-                    <div><label>Contracts Deployed</label><b>{{toThousands(d.contract_deploy_count || 0)}}</b><small>contracts</small></div>
-                    <div><label>Contract Updates</label><b>{{toThousands(d.contract_update_count || 0)}}</b><small>updates</small></div>
-                    <div><label>Contract Metered Bytes</label><b>{{toThousands(d.contract_charge_bytes_total || 0)}}</b><small>bytes</small></div>
-                    <div><label>Contract Protocol Burn</label><b>{{formatHac(d.burned_contract_protocol_cost)}}</b><small>HAC</small></div>
+            <h1 class="pt">[:=lang.main.assets_title || "资产":]</h1>
+            <div class="con">
+                <table>
+                    <tr class="hd">
+                        <th>[:=lang.main.assets_height || "高度":]</th>
+                        <th class="mbn">[:=lang.main.assets_serial || "Serial":]</th>
+                        <th>[:=lang.main.assets_ticket || "Ticket":]</th>
+                        <th>[:=lang.main.assets_name || "名称":]</th>
+                        <th class="mbn">[:=lang.main.assets_decimals || "精度":]</th>
+                        <th>[:=lang.main.assets_supply || "供应量":]</th>
+                        <th>[:=lang.main.assets_issuer || "发行方":]</th>
+                        <th class="mbn">[:=lang.main.assets_protocol_cost || "协议销毁":]</th>
+                    </tr>
+                    <tr class="row" v-if="assets.length" v-for="one in assets">
+                        <td class="t1 hei"><a target="_blank" :href="'/block/'+one.height">{{one.height}}</a></td>
+                        <td class="t2 mbn"><a target="_blank" :href="'/asset/'+one.serial">#{{one.serial}}</a></td>
+                        <td class="t3 tk"><b>{{one.ticket}}</b></td>
+                        <td class="t4 nm">{{one.name}}</td>
+                        <td class="t5 mbn">{{one.decimal}}</td>
+                        <td class="t6 sup">{{fmtSupply(one.supply, one.decimal)}}</td>
+                        <td class="t7 gray dts"><a target="_blank" :title="one.issuer" :href="'/address/'+one.issuer">{{shortAddress(one.issuer)}}</a></td>
+                        <td class="t8">ㄜ{{one.protocol_cost}}</td>
+                    </tr>
+                </table>
+                <div v-if="assets.length===0 && !adegraded">
+                    <p class="notyet">[:=lang.main.assets_empty || "暂无索引资产 ~":]</p>
                 </div>
-                <div class="eco-lists">
-                    <section>
-                        <h2>Latest Assets</h2>
-                        <table v-if="assets.length">
-                            <tr v-for="asset in assets" :key="asset.serial">
-                                <td><b>{{asset.ticket}}</b><span>{{asset.name}}</span></td>
-                                <td>#{{asset.serial}}</td>
-                                <td>{{asset.supply}}</td>
-                                <td><a :href="'/address/'+asset.issuer" :title="asset.issuer">{{shortAddress(asset.issuer)}}</a></td>
-                                <td>#{{asset.height}}</td>
-                            </tr>
-                        </table>
-                        <p class="empty" v-else>No indexed assets yet</p>
-                    </section>
-                    <section class="eco-contracts">
-                        <h2>Latest Contracts</h2>
-                        <table v-if="contracts.length">
-                            <tr v-for="contract in contracts" :key="contract.address">
-                                <td><a :href="'/address/'+contract.address" :title="contract.address">{{shortAddress(contract.address)}}</a></td>
-                                <td>{{contract.code_size}} bytes</td>
-                                <td><a :href="'/address/'+contract.deployer" :title="contract.deployer">{{shortAddress(contract.deployer)}}</a></td>
-                                <td>#{{contract.height}}</td>
-                            </tr>
-                        </table>
-                        <p class="empty" v-else>No indexed contracts yet</p>
-                    </section>
+                <div v-if="assets.length===0 && adegraded">
+                    <p class="notyet">[:=lang.main.assets_degraded || "索引服务暂不可用，稍后自动恢复 ~":]</p>
+                </div>
+                <div class="pmore" v-show="afmore">
+                    <a class="button" @click="queryAssets">[:=lang.main.assets_show_more || "查看更多":]</a>
                 </div>
             </div>
-            <div class="con loading" v-else>Loading...</div>
+        </div>
+    </div>
+</div>
+
+
+<!----------- indexed contracts ------------->
+
+
+<a name="contracts"></a>
+<div id="contracts" class="mtable mbfix" v-cloak>
+    <div class="container">
+        <div class="wrap">
+            <h1 class="pt">[:=lang.main.contracts_title || "智能合约":]</h1>
+            <div class="con">
+                <table>
+                    <tr class="hd">
+                        <th>[:=lang.main.contracts_height || "高度":]</th>
+                        <th>[:=lang.main.contracts_contract || "合约":]</th>
+                        <th class="mbn">[:=lang.main.contracts_code_size || "代码大小":]</th>
+                        <th class="mbn">[:=lang.main.contracts_nonce || "Nonce":]</th>
+                        <th>[:=lang.main.contracts_deployer || "部署者":]</th>
+                        <th class="mbn">[:=lang.main.contracts_protocol_cost || "协议销毁":]</th>
+                    </tr>
+                    <tr class="row" v-if="contracts.length" v-for="one in contracts">
+                        <td class="t1 hei"><a target="_blank" :href="'/block/'+one.height">{{one.height}}</a></td>
+                        <td class="t2 gray dts"><a target="_blank" :title="one.address" :href="'/contract/'+one.address">{{shortAddress(one.address)}}</a></td>
+                        <td class="t3 mbn">{{one.code_size}} bytes</td>
+                        <td class="t4 mbn">{{one.nonce}}</td>
+                        <td class="t5 gray dts"><a target="_blank" :title="one.deployer" :href="'/address/'+one.deployer">{{shortAddress(one.deployer)}}</a></td>
+                        <td class="t6">ㄜ{{one.protocol_cost}}</td>
+                    </tr>
+                </table>
+                <div v-if="contracts.length===0 && !cdegraded">
+                    <p class="notyet">[:=lang.main.contracts_empty || "暂无索引合约 ~":]</p>
+                </div>
+                <div v-if="contracts.length===0 && cdegraded">
+                    <p class="notyet">[:=lang.main.contracts_degraded || "索引服务暂不可用，稍后自动恢复 ~":]</p>
+                </div>
+                <div class="pmore" v-show="cfmore">
+                    <a class="button" @click="queryContracts">[:=lang.main.contracts_show_more || "查看更多":]</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -364,7 +403,7 @@
                         <td class="t5 sienna">{{one.msg=='unknown'?'':one.msg}}</td>
                         <td class="t7 gray dts"><a target="_blank" :title="one.miner" :href="'/address/'+one.miner">{{one.miner.substr(0,13)+'...'}}</a></td>
                         <td class="t6">ㄜ{{one.reward}}</td>
-                        <td class="t8 gray">{{formatDate(new Date(one.time*1000), 'MM-dd hh:mm:ss').replace('','')}}</td>
+                        <td class="t8 gray">{{formatDate(new Date(one.time*1000), 'MM-dd hh:mm:ss').replace('','')}}<i class="ago" :data-ts="one.time"></i></td>
                     </tr>
                 </table>
                 <div class="pmore">

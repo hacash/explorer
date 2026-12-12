@@ -26,12 +26,12 @@
 
 [: if(this.dianames && this.diamonds && this.diamonds.length>0){ :]
 
-    <div style="word-break: break-all;line-height: 20px;display: block;float: none;padding: 20px;color: #666;">View [:=diamonds.length:] diamonds: [:=dianames:]</div>
+    <div style="word-break: break-all;line-height: 20px;display: block;float: none;padding: 20px;color: #666;">[:=(lang.diaviews.view_n || "View {n} diamonds:").replace("{n}", diamonds.length):] [:=dianames:]</div>
 
     <div class="list" >[:for(var i in diamonds){ var one=diamonds[i]; :]<a 
         class="diaitem" href="/diamond/[:=one.name:]" target="_blank">
             <div class="svg" lgene="[:=one.life_gene:]" dianm="[:=one.name:]"></div>
-            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>fee: [:=one.bid_fee:]</span>[:}:]</div>[:}:]
+            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>[:=lang.diaviews.fee || "fee":]: [:=one.bid_fee:]</span>[:}:]</div>[:}:]
     </a>[:}:]</div>
 
 [: }else{ :]
@@ -58,7 +58,7 @@
     <div class="list" >[:for(var i in diamonds){ var one=diamonds[i]; :]<a 
         class="diaitem" href="/diamond/[:=one.name:]" target="_blank">
             <div class="svg" lgene="[:=one.life_gene:]" dianm="[:=one.name:]"></div>
-            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>fee: ㄜ[:=toThousands(one.bid_fee):]</span>[:}:]</div>[:}:]
+            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>[:=lang.diaviews.fee || "fee":]: ㄜ[:=toThousands(one.bid_fee):]</span>[:}:]</div>[:}:]
     </a>[:}:]</div>
 
 

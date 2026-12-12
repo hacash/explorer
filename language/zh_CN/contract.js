@@ -1,0 +1,31 @@
+module.exports = {
+
+    contract_title: "智能合约",
+    contract_intro: "合约概要",
+
+    address: "合约地址",
+    deployer: "部署者",
+    deploy_height: "部署高度",
+    nonce: "Nonce",
+    code_size: "代码大小",
+    protocol_cost: "协议销毁",
+
+    balance_title: "地址余额",
+    bal_hac: "HAC 余额",
+    bal_sat: "BTC 余额",
+    bal_dia: "钻石数量",
+
+    updates_title: "合约更新",
+    update_height: "高度",
+    updater: "更新者",
+    edit_size: "编辑大小",
+    bytes: "字节",
+
+    show_more: "查看更多",
+    load_ok: "加载完毕",
+    empty: "暂无更新记录",
+    degraded: "索引服务暂不可用，稍后自动恢复",
+
+    not_found: "未找到该合约",
+
+}
