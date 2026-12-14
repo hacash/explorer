@@ -25,6 +25,7 @@ module.exports = {
     '/api/contract': 'api/contract',
     '/api/contract/updates': 'api/contract/updates',
     '/api/p2sh/list': 'api/p2sh',
+    '/api/ecosystem/stats': 'api/ecosystem/stats',
     '/api/hashrate/charts': 'api/hashrate/charts',
     '/api/diamond/bidding': 'api/diamond/bidding',
     '/api/diamond/views': 'api/diamond/views',
