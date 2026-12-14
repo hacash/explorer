@@ -23,6 +23,7 @@ module.exports = {
     '/api/asset': 'api/asset',
     '/api/contract': 'api/contract',
     '/api/contract/updates': 'api/contract/updates',
+    '/api/ecosystem/stats': 'api/ecosystem/stats',
     '/api/hashrate/charts': 'api/hashrate/charts',
     '/api/diamond/bidding': 'api/diamond/bidding',
     '/api/diamond/views': 'api/diamond/views',
