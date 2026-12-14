@@ -15,6 +15,10 @@ module.exports = {
     bal_sat: "BTC Amount",
     bal_dia: "Diamond Amount",
 
+    call_count: "Call Count",
+    call_times: " times",
+    last_call: " times · last call at height {h}",
+
     updates_title: "Contract Updates",
     update_height: "Height",
     updater: "Updater",

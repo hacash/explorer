@@ -15,6 +15,10 @@ module.exports = {
     bal_sat: "BTC 余额",
     bal_dia: "钻石数量",
 
+    call_count: "调用次数",
+    call_times: " 次",
+    last_call: " 次 · 最近调用 高度{h}",
+
     updates_title: "合约更新",
     update_height: "高度",
     updater: "更新者",

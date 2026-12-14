@@ -40,6 +40,12 @@
                     <p class="li">[:=lang.contract.nonce || "Nonce":]: <b>[:= v.nonce !== '' ? v.nonce : '-' :]</b></p>
                     <p class="li">[:=lang.contract.code_size || "代码大小":]: <b>[:= v.code_size !== '' ? v.code_size+' '+(lang.contract.bytes || "bytes") : '-' :]</b></p>
                     <p class="li">[:=lang.contract.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost : '-' :]</b></p>
+                    <!-- call stats: shown only when the contract has actually
+                         been main-callled (calls>0); the height links to its
+                         block. lastch_html is a server-built anchor (int) -->
+                    [: if(v.calls > 0){ :]
+                    <p class="li">[:=lang.contract.call_count || "调用次数":]: <b>[:= v.lastch ? v.calls + (lang.contract.last_call || " 次 · 最近调用 高度{h}").replace("{h}", v.lastch_html) : v.calls + (lang.contract.call_times || " 次") :]</b></p>
+                    [: } :]
                 </div>
             </div>
         </div>
