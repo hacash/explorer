@@ -16,10 +16,6 @@ module.exports = {
     bal_dia: "钻石数量",
 
     call_count: "调用次数",
-    call_stats_title: "调用统计",
-    no_deploy_record: "索引中未找到该合约的部署动作记录（可能为创世状态内置合约），以下为其被调用统计：",
-    first_call_height: "首次调用高度",
-    last_call_height: "最近调用高度",
     call_times: " 次",
     last_call: " 次 · 最近调用 高度{h}",
 

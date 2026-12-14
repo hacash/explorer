@@ -74,13 +74,6 @@ exports.datas = async function(cnf, ctx)
     let addrs = (data && data.addrs) || {}
     let have1 = blkobj && blkobj.list && blkobj.list.length
 
-    // `deploy_indexed === false` marks an address hascan knows only through
-    // its maincall statistics (e.g. a contract seeded by the chain genesis
-    // state, with no deploy action to index). Such contracts render the
-    // reduced call-stats card instead of the full deploy info / not-found.
-    let callsonly = !!(dep && dep.deploy_indexed === false)
-    let have = !!dep && !callsonly
-
     let deployer_aid = dep ? dep.deployer_aid : undefined
     let deployer = (deployer_aid != undefined && addrs[deployer_aid + '']) || ''
 
@@ -94,25 +87,19 @@ exports.datas = async function(cnf, ctx)
     // call stats come with the detail row itself (hascan LEFT JOINs calls /
     // last_call_height into ecosystem/contract's list[0]; the model passes it
     // through unchanged). calls==0 or missing -> the template hides the row.
-    // the *ch fields are server-generated ints, so the inline anchors are safe.
+    // lastch is a server-generated int, so the inline anchor HTML is safe.
     let calls = dep && dep.calls != undefined && dep.calls > 0 ? dep.calls : 0
     let lastch = dep && dep.last_call_height != undefined ? parseInt(dep.last_call_height) : 0
     if(!(lastch > 0)) {
         lastch = 0
     }
-    let firstch = callsonly && dep.first_call_height != undefined ? parseInt(dep.first_call_height) : 0
-    if(!(firstch > 0)) {
-        firstch = 0
-    }
     let lastch_html = lastch ? '<a class="block" target="_blank" href="/block/' + lastch + '">' + lastch + '</a>' : ''
-    let firstch_html = firstch ? '<a class="block" target="_blank" href="/block/' + firstch + '">' + firstch + '</a>' : ''
     let pdata = {
         address: addr_esc,
         title: addr_esc + ' - Contract',
         toThousands: number.toThousands,
         d: data,
-        have: have,
-        callsonly: callsonly,
+        have: !!dep,
         bls: have1 ? blkobj.list[0] : null,
         v: {
             deployer: escapeHtml(deployer),
@@ -123,8 +110,6 @@ exports.datas = async function(cnf, ctx)
             calls: calls ? escapeHtml(calls) : 0,
             lastch: lastch,
             lastch_html: lastch_html,
-            firstch: firstch,
-            firstch_html: firstch_html,
         },
         ups_init: ups_init,
         ups_json: jsonForScript(ups_init),

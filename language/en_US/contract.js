@@ -16,10 +16,6 @@ module.exports = {
     bal_dia: "Diamond Amount",
 
     call_count: "Call Count",
-    call_stats_title: "Call Statistics",
-    no_deploy_record: "No deploy action for this contract is indexed \u2014 it may have been seeded by the chain genesis state. Its main-call statistics:",
-    first_call_height: "First Call Height",
-    last_call_height: "Last Call Height",
     call_times: " times",
     last_call: " times · last call at height {h}",
 

@@ -51,27 +51,6 @@
         </div>
         [: } :]
 
-        <!-- call-stats-only card: the address has maincall statistics but no
-             indexed deploy action (e.g. a genesis-seeded contract) -->
-        [: if(this.callsonly){ :]
-        <div class="pcard info">
-            <h3 class="hdtt">[:=lang.contract.call_stats_title || "调用统计":]</h3>
-            <div class="content">
-                <p class="li ctonlynote">[:=lang.contract.no_deploy_record || "索引中未找到该合约的部署动作记录（可能为创世状态内置合约），以下为其被调用统计：":]</p>
-                <div class="wbox">
-                    <p class="li">[:=lang.contract.address || "合约地址":]: <b class="addrstr">[:=address:]</b></p>
-                    <p class="li">[:=lang.contract.call_count || "调用次数":]: <b>[:=toThousands(v.calls):] [:=lang.contract.call_times || "次":]</b></p>
-                    [: if(v.firstch > 0){ :]
-                    <p class="li">[:=lang.contract.first_call_height || "首次调用高度":]: <b>[:=v.firstch_html:]</b></p>
-                    [: } :]
-                    [: if(v.lastch > 0){ :]
-                    <p class="li">[:=lang.contract.last_call_height || "最近调用高度":]: <b>[:=v.lastch_html:]</b></p>
-                    [: } :]
-                </div>
-            </div>
-        </div>
-        [: } :]
-
         [: if(this.bls){ :]
         <div class="pcard balance">
             <h3 class="hdtt">₿ [:=lang.contract.balance_title || "地址余额":]</h3>
@@ -112,9 +91,6 @@
                 </div>
             </div>
         </div>
-        [: } else if(this.callsonly) { :]
-        <!-- call-stats-only contract: stats card already rendered above -->
-
         [: } else if(d && d.degraded) { :]
         <!-- indexer unreachable: the model degraded this query, so the page
              must not claim "not found" (it cannot know) -->
