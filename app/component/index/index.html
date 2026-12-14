@@ -116,6 +116,45 @@
 </div>
 
 
+<!----------- ecosystem stats band (rendered only when indexer stats are available) ------------->
+
+[: if(this.ecostats){ :]
+<div id="ecostats" aria-label="[:=lang.main.ecostats_title || '生态统计':]">
+    <div class="container">
+        <div class="flex">
+            <div class="mtable mbfix box b1"><div class="wrap">
+                <h1 class="tt">[:=lang.main.ecostats_assets || "资产统计":]</h1>
+                <div class="con">
+                    <div class="li"><label>[:=lang.main.ecostats_total || "资产总数":]</label><b class="nn">[:=ecostats.assets.create_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_transfers || "累计资产转账":]</label><b>[:=ecostats.assets.transfer_total:]</b></div>
+                </div>
+            </div></div>
+            <div class="mtable mbfix box b2"><div class="wrap">
+                <h1 class="tt">[:=lang.main.ecostats_contracts || "智能合约统计":]</h1>
+                <div class="con">
+                    <div class="li"><label>[:=lang.main.ecostats_deploys || "部署总数":]</label><b class="nn">[:=ecostats.contracts.deploy_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_updates || "更新总数":]</label><b>[:=ecostats.contracts.update_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_calls || "累计调用":]</label><b>[:=ecostats.contracts.maincall_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_calls_recent || "近200块调用":]</label><b>[:=ecostats.contracts.maincall_recent:]</b></div>
+                    [: if(this.ecotop1){ :]
+                    <div class="li topc"><label>[:=lang.main.ecostats_top_contract || "最活跃合约":]</label><b><a target="_blank" title="[:=ecotop1.address:]" href="/contract/[:=ecotop1.address:]">[:=ecotop1.short:]</a><span class="cnt"> ([:=ecotop1.calls:])</span></b></div>
+                    [: } :]
+                </div>
+            </div></div>
+            <div class="mtable mbfix box b3"><div class="wrap">
+                <h1 class="tt">[:=lang.main.ecostats_p2sh || "P2SH 脚本":]</h1>
+                <div class="con">
+                    <div class="li"><label>[:=lang.main.ecostats_p2sh_total || "P2SH 地址总数":]</label><b class="nn">[:=ecostats.p2sh_total:]</b></div>
+                    <div class="li"><label class="ds">[:=lang.main.ecostats_p2sh_desc || "Pay-to-Script-Hash 高级脚本地址":]</label></div>
+                    <div class="li p2shmore"><a class="lnk" target="_blank" href="/p2sh">[:=lang.main.ecostats_p2sh_more || "查看全部":] &rarr;</a></div>
+                </div>
+            </div></div>
+        </div>
+    </div>
+</div>
+[: } :]
+
+
 <!----------- indexed assets ------------->
 
 

@@ -1623,3 +1623,121 @@ div.pmore{
 
     
 }
+/////////////////////////////////////////////////////////////
+// P3: home eco stats band (#ecostats) — three cards mirroring the
+// #coin3 card structure above; all colors go through the shared
+// theme variables so light & dark both work without overrides
+/////////////////////////////////////////////////////////////
+
+#ecostats {
+    padding-top: 12px;
+    .flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: stretch;
+    }
+    .box {
+        width: 31.6%;
+        display: flex;
+        .wrap {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+    }
+    .con {
+        flex: 1;
+        padding: 10px;
+        min-height: 150px;
+        text-align: left;
+    }
+    .li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 5px;
+        label {
+            min-width: 0;
+            font-size: 14px;
+            color: var(--txt-dim, #999);
+            // full-width description line (p2sh box)
+            &.ds {
+                font-size: 12px;
+                line-height: 1.5;
+                color: var(--txt-faint, #aaa);
+            }
+        }
+        b {
+            font-size: 16px;
+            color: var(--txt-main, #233);
+            white-space: nowrap;
+        }
+        .nn {
+            font-weight: bold;
+        }
+        a {
+            color: var(--link, cadetblue);
+            &:hover {
+                text-decoration: underline;
+            }
+            // "view all" row: link sits alone, left aligned like a label
+            &.lnk {
+                font-size: 14px;
+            }
+        }
+        // top-contract row: shortenable link + call count
+        &.topc b {
+            font-size: 12px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            .cnt {
+                color: var(--txt-dim, #999);
+                font-weight: normal;
+            }
+        }
+    }
+    .b1 .nn { color: var(--good, #009a00); }
+    .b2 .nn { color: var(--accent, #0ea1d2); }
+    .b3 .nn { color: var(--bad, indianred); }
+}
+
+// narrow screens: stack the three cards full-width (kept after the desktop
+// rules above so the overrides win by source order at equal specificity)
+@media screen and (max-width: @mobile_width) {
+    #ecostats {
+        padding: 0;
+        .container {
+            padding: 0;
+            margin: 0;
+            width: auto;
+        }
+        .flex {
+            display: block;
+        }
+        .box {
+            display: block;
+            width: auto;
+            .wrap {
+                display: block;
+            }
+            .con {
+                width: auto;
+                min-height: 0;
+            }
+        }
+        // the shared .mtable.mbfix mobile rule hardcodes a dark-unfriendly
+        // title color; keep ours on the theme variables instead
+        .wrap h1 {
+            padding-top: 20px;
+            color: var(--txt-main, #233);
+        }
+        .li {
+            label.ds {
+                margin-bottom: 6px;
+            }
+        }
+    }
+}
+
