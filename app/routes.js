@@ -11,6 +11,7 @@ module.exports = {
     '/diamond-views': 'VIEW:diaviews',
     '/asset/:serial': 'VIEW:asset',
     '/contract/:address': 'VIEW:contract',
+    '/p2sh': 'VIEW:p2sh',
     
 
 
@@ -23,6 +24,7 @@ module.exports = {
     '/api/asset': 'api/asset',
     '/api/contract': 'api/contract',
     '/api/contract/updates': 'api/contract/updates',
+    '/api/p2sh/list': 'api/p2sh',
     '/api/hashrate/charts': 'api/hashrate/charts',
     '/api/diamond/bidding': 'api/diamond/bidding',
     '/api/diamond/views': 'api/diamond/views',

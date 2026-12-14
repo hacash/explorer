@@ -1,0 +1,136 @@
+
+#p2sh{
+
+    .info .content{
+        .li{
+            font-size: 12px;
+            color: var(--txt-sub, #999);
+            line-height: 30px;
+            label{
+                display: inline-block;
+                min-width: 90px;
+            }
+            b{
+                color: var(--txt-main, #000);
+                font-size: 15px;
+                padding-left: 10px;
+            }
+        }
+        .desc{
+            margin-top: 10px;
+            font-size: 13px;
+            line-height: 22px;
+            color: var(--txt-dim, #889);
+        }
+    }
+
+    .listcard{
+        .datas{
+            width: 100%;
+            border-collapse: collapse;
+            th{
+                text-align: left;
+                background: #a0cdcd22;
+                color: var(--txt-dim, #899);
+                font-weight: bold;
+                font-size: 12px;
+                padding: 8px 10px;
+                label{
+                    font-weight: bold;
+                }
+                &.num{
+                    width: 50px;
+                }
+            }
+            td{
+                font-size: 13px;
+                line-height: 20px;
+                padding: 8px 10px;
+                border-top: 1px dashed var(--ln-weak, #88888844);
+                color: var(--txt-main, inherit);
+                word-break: break-all;
+                &.num{
+                    color: var(--txt-faint, #999);
+                }
+                &.ts{
+                    white-space: nowrap;
+                    color: var(--txt-dim, #889);
+                }
+                .addr{
+                    color: var(--link, dodgerblue);
+                    &:hover{
+                        text-decoration: underline;
+                    }
+                }
+            }
+        }
+        .empty{
+            text-align: center;
+            padding: 16px 0;
+            color: var(--txt-faint, #999);
+            font-size: 13px;
+        }
+        .pgnav{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px 0 4px 0;
+            .pginfo{
+                padding: 0 16px;
+                font-size: 13px;
+                color: var(--txt-dim, #889);
+            }
+            .pgbtn{
+                display: inline-block;
+                background: var(--bg-softer, transparent);
+                border: 1px solid var(--ln, cadetblue);
+                color: var(--link, cadetblue);
+                font-size: 13px;
+                line-height: 26px;
+                height: 28px;
+                padding: 0 16px;
+                border-radius: var(--card-radius, 4px);
+                cursor: pointer;
+                &:not(.dis):hover{
+                    background: var(--bg-hover, transparent);
+                }
+                &.dis{
+                    opacity: 0.45;
+                    cursor: not-allowed;
+                }
+            }
+        }
+    }
+}
+
+
+@media screen and (max-width: @mobile_width)  {
+
+#p2sh{
+    .listcard{
+        .content {
+            table, tr, td {
+                display: block;
+            }
+            th{
+                display: none;
+            }
+            td{
+                border-top: none;
+                border-bottom: 1px dashed var(--ln-weak, #88888844);
+                padding: 8px 4px;
+                &.num{
+                    display: none;
+                }
+                &.ts{
+                    white-space: normal;
+                }
+            }
+        }
+        .pgnav{
+            flex-wrap: wrap;
+        }
+    }
+}
+
+}

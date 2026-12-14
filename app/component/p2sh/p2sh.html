@@ -1,0 +1,52 @@
+<div id="p2sh" class="ppage" v-cloak>
+    <div class="container">
+        <p class="crumb"><a href="/">[:=lang.common.index_page || "首页":]</a><i>/</i><span>[:=lang.p2sh.title || "P2SH 脚本":]</span></p>
+
+        <div class="pcard info">
+            <h3 class="hdtt">[:=lang.p2sh.intro_title || "P2SH 脚本地址":]</h3>
+            <div class="content">
+                <p class="li"><label>[:=lang.p2sh.total || "累计发现":]:</label> <b>{{toThousands(total)}}</b></p>
+                <p class="desc">[:=lang.p2sh.desc || "P2SH 脚本地址 = Hacash 高级脚本（锁仓、通道、借贷等模板）的链上载体，按索引器首次发现时间倒序排列。":]</p>
+            </div>
+        </div>
+
+        <div class="pcard listcard">
+            <h3 class="hdtt">[:=lang.p2sh.list_title || "首次出现列表":]</h3>
+            <div class="content">
+                <table class="datas" cellspacing="0" v-if="list && list.length">
+                    <tr>
+                        <th class="num"><label>#</label></th>
+                        <th><label>[:=lang.p2sh.col_addr || "P2SH 地址":]</label></th>
+                        <th><label>[:=lang.p2sh.col_first || "首次出现时间":]</label></th>
+                    </tr>
+                    <!-- address strings are indexer-supplied on-chain base58
+                         literals rendered by Vue interpolation (escaped, never
+                         v-html) -->
+                    <tr :class="{row:1,r0:i==0}" v-for="(one, i) in list">
+                        <td class="num">{{(page-1)*limit + i + 1}}</td>
+                        <td class="addrtd"><a class="addr" target="_blank" :href="'/address/'+one.address">{{one.address}}</a></td>
+                        <td class="ts">{{fmtTs(one.first_ts)}}</td>
+                    </tr>
+                </table>
+                <!-- empty vs degraded: the model marks indexer-unreachable
+                     responses with degraded:true and never caches them, so
+                     "index down" never masquerades as "no data yet" -->
+                <div class="empty" v-if="loaded && (!list || !list.length) && !degraded">
+                    <p>- [:=lang.p2sh.empty || "暂无 P2SH 地址记录":] -</p>
+                </div>
+                <div class="empty" v-if="loaded && degraded">
+                    <p>- [:=lang.p2sh.degraded || "索引服务暂不可用，稍后自动恢复":] -</p>
+                </div>
+                <!-- client-side paging: prev/next with bounds-aware button
+                     states (nomore covers both total-derived maxpage and a
+                     short last page) -->
+                <div class="pgnav" v-if="total > 0">
+                    <button type="button" class="pgbtn" :class="{dis: page<=1 || loading}" :disabled="page<=1 || loading" @click="prev">‹ [:=lang.p2sh.btn_prev || "上一页":]</button>
+                    <span class="pginfo">{{page}} / {{maxpage()}}</span>
+                    <button type="button" class="pgbtn" :class="{dis: nomore || loading}" :disabled="nomore || loading" @click="next">[:=lang.p2sh.btn_next || "下一页":] ›</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
