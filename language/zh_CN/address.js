@@ -62,7 +62,7 @@ module.exports = {
     contract_abstcalls: "抽象调用",
     contract_userfuncs: "用户函数",
 
-    cha_check: "金融操作记录",
+    cha_check: "金融操作",
     cha_notes: "开启金额",
     cha_type: "类型",
     cha_open: "开启通道",

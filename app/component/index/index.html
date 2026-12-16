@@ -30,15 +30,33 @@
     </div>
 </div>
 
+<!----------- block reward ------------->
+
+<div id="blkrwd" class="mtable mbfix">
+    <div class="container">
+        <div class="wrap">
+            <h1 class="tt">[:=lang.main.ttspl_hac_chart || "HAC统计图" :]</h1>
+            <div class="con">
+                <div class="cbwrap">
+                    <div class="cblist"></div>
+                </div>
+                <div class="rwdper"></div>
+                <div class="burner"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 
 <!----------- supply ------------->
 
 
-<div id="supply" v-cloak>
-
-<div id="coin3" >
+<!-- each card is its own flat top-level section; the supply data
+     fetch fans out to the coin3 and ly2ch section apps -->
+<div id="coin3" v-cloak>
     <div class="container">
-        <div class="flex">
+        <div class="flex g1">
             <div class="mtable mbfix box b1"><div class="wrap">
                 <h1 class="tt">
                     HAC
@@ -84,46 +102,40 @@
     </div>
 </div>
 
-<div id="blkrwd" class="mtable mbfix">
-    <div class="container">
-        <div class="wrap">
-            <h1 class="tt">[:=lang.main.ttspl_hac_chart || "HAC统计图" :]</h1>
-            <div class="con">
-                <div class="cbwrap">
-                    <div class="cblist" v-html="cblist"></div>
-                </div>
-                <div class="rwdper" v-html="rwdper"></div>
-                <div class="burner" v-html="burner"></div>
-            </div>
-        </div>
-    </div>
-</div>
+<!----------- ecosystem stats band (cards always render; the viewer
+              guarantees the payload shape, degraded upstreams show --) ------------->
 
-
-<a name="ly2ch"></a>
-<div id="ly2ch" class="mtable mbfix">
-    <div class="container">
-        <div class="wrap">
-            <h1 class="tt">[:=lang.main.ttspl_ly2ch || "二层通道数据":]</h1>
-            <div class="con">
-                <div class="num"><h6>[:=lang.main.ttspl_channel_of_opening || "已开启通道数：":]</h6><b>{{toThousands(d.channel_opening)}}</b></div>
-                <div class="num"><h6>[:=lang.main.ttspl_located_in_channel || "已存入通道链网络：":]</h6><b>{{toThousands(parseFloat(d.channel_deposit).toFixed(1))}}<i>HAC</i></b></div>
-                <div class="num"><h6>[:=lang.main.ttspl_channel_interest || "通道利息：":]</h6><b class="green">{{toThousands(parseFloat(d.channel_interest).toFixed(1))}}<i>HAC</i></b></div>
-            </div>
-        </div>
-    </div>
-</div>
-
-</div>
-
-
-<!----------- ecosystem stats band (boxes render only when their source is available) ------------->
-
-[: if(this.ecostats || this.burnstats) { :]
 <div id="ecostats" aria-label="[:=lang.main.ecostats_title || '生态统计':]">
     <div class="container">
-        <div class="flex">
-            [: if(this.ecostats) { :]
+        <div class="flex g2">
+            <div class="mtable mbfix box b5 burn"><div class="wrap">
+                <h1 class="tt">[:=lang.main.burn_title || "协议销毁":]</h1>
+                <div class="con">
+                    <div class="li"><label>[:=lang.main.burn_total || "销毁总量":]</label><b class="nn"[:=burnstats.tattr:]>[:=burnstats.total:]</b></div>
+                    [: for(var bi in burnstats.lines) { var bln = burnstats.lines[bi]; :]
+                    <div class="li[:=bln.cls || '':]"><label>[:=lang.main['burn_'+bln.key] || bln.key:][: if(bln.sub) { :] <i class="subnote">([:=lang.main.burn_sub_note || "incl. in Legacy Tx Extra9 Fee":])</i>[: } :]</label><b[:=bln.tattr:]>[:=bln.amt:]</b></div>
+                    [: } :]
+                </div>
+            </div></div>
+            <div class="mtable mbfix box b4"><div class="wrap">
+                <h1 class="tt">[:=lang.main.ecostats_activity || "链上活动":]</h1>
+                <div class="con">
+                    <div class="li"><label>[:=lang.main.ecostats_channel_open || "通道开启":]</label><b class="nn">[:=ecostats.activity.channels.open_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_channel_close || "通道关闭":]</label><b>[:=ecostats.activity.channels.close_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_insc_ops || "铭文操作":]</label><b>[:=ecostats.activity.insc_total:]</b></div>
+                    [:
+                        var inscbd = [];
+                        for(var inscok in ecostats.activity.insc_ops){
+                            inscbd.push((lang.transaction['act_insc_'+inscok] || inscok) + ' ' + ecostats.activity.insc_ops[inscok])
+                        }
+                    :]
+                    <div class="li"><label class="ds">[:=inscbd.join(' &middot; '):]</label></div>
+                    <div class="li"><label>[:=lang.main.ecostats_messages || "消息":]</label><b>[:=ecostats.activity.messages.message_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_blobs || "Blob 数据":]</label><b>[:=ecostats.activity.messages.blob_total:]</b></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="flex g1">
             <div class="mtable mbfix box b1"><div class="wrap">
                 <h1 class="tt">[:=lang.main.ecostats_assets || "资产统计":]</h1>
                 <div class="con">
@@ -148,47 +160,26 @@
                     <div class="li p2shmore"><a class="lnk" target="_blank" href="/p2sh">[:=lang.main.ecostats_p2sh_more || "查看全部":] &rarr;</a></div>
                 </div>
             </div></div>
-            [: if(ecostats.activity) { :]
-            <div class="mtable mbfix box b4"><div class="wrap">
-                <h1 class="tt">[:=lang.main.ecostats_activity || "链上活动":]</h1>
-                <div class="con">
-                    [: if(ecostats.activity.channels) { :]
-                    <div class="li"><label>[:=lang.main.ecostats_channel_open || "通道开启":]</label><b class="nn">[:=ecostats.activity.channels.open_total:]</b></div>
-                    <div class="li"><label>[:=lang.main.ecostats_channel_close || "通道关闭":]</label><b>[:=ecostats.activity.channels.close_total:]</b></div>
-                    [: } :]
-                    [: if(ecostats.activity.insc_total) { :]
-                    <div class="li"><label>[:=lang.main.ecostats_insc_ops || "铭文操作":]</label><b>[:=ecostats.activity.insc_total:]</b></div>
-                    [:
-                        var inscbd = [];
-                        for(var inscok in ecostats.activity.insc_ops){
-                            inscbd.push((lang.transaction['act_insc_'+inscok] || inscok) + ' ' + ecostats.activity.insc_ops[inscok])
-                        }
-                    :]
-                    <div class="li"><label class="ds">[:=inscbd.join(' &middot; '):]</label></div>
-                    [: } :]
-                    [: if(ecostats.activity.messages) { :]
-                    <div class="li"><label>[:=lang.main.ecostats_messages || "消息":]</label><b>[:=ecostats.activity.messages.message_total:]</b></div>
-                    <div class="li"><label>[:=lang.main.ecostats_blobs || "Blob 数据":]</label><b>[:=ecostats.activity.messages.blob_total:]</b></div>
-                    [: } :]
-                </div>
-            </div></div>
-            [: } :]
-            [: } :]
-            [: if(this.burnstats) { :]
-            <div class="mtable mbfix box b5 burn"><div class="wrap">
-                <h1 class="tt">[:=lang.main.burn_title || "协议销毁":]</h1>
-                <div class="con">
-                    <div class="li"><label>[:=lang.main.burn_total || "销毁总量":]</label><b class="nn"[:=burnstats.tattr:]>[:=burnstats.total:]</b></div>
-                    [: for(var bi in burnstats.lines) { var bln = burnstats.lines[bi]; :]
-                    <div class="li[:=bln.cls || '':]"><label>[:=lang.main['burn_'+bln.key] || bln.key:][: if(bln.sub) { :] <i class="subnote">([:=lang.main.burn_sub_note || "incl. in Legacy Tx Extra9 Fee":])</i>[: } :]</label><b[:=bln.tattr:]>[:=bln.amt:]</b></div>
-                    [: } :]
-                </div>
-            </div></div>
-            [: } :]
         </div>
     </div>
 </div>
-[: } :]
+
+
+<!----------- layer 2 channel ------------->
+
+<a name="ly2ch"></a>
+<div id="ly2ch" class="mtable mbfix" v-cloak>
+    <div class="container">
+        <div class="wrap">
+            <h1 class="tt">[:=lang.main.ttspl_ly2ch || "二层通道数据":]</h1>
+            <div class="con">
+                <div class="num"><h6>[:=lang.main.ttspl_channel_of_opening || "已开启通道数：":]</h6><b>{{toThousands(d.channel_opening)}}</b></div>
+                <div class="num"><h6>[:=lang.main.ttspl_located_in_channel || "已存入通道链网络：":]</h6><b>{{toThousands(parseFloat(d.channel_deposit).toFixed(1))}}<i>HAC</i></b></div>
+                <div class="num"><h6>[:=lang.main.ttspl_channel_interest || "通道利息：":]</h6><b class="green">{{toThousands(parseFloat(d.channel_interest).toFixed(1))}}<i>HAC</i></b></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 <!----------- latest diamond minted ------------->

@@ -1,7 +1,7 @@
 module.exports = {
 
     contract_title: "Contract",
-    contract_intro: "Contract summary",
+    contract_intro: "Summary",
 
     address: "Address",
     deployer: "Deployer",
@@ -13,7 +13,7 @@ module.exports = {
     balance_title: "Address Balance",
     bal_hac: "HAC Amount",
     bal_sat: "BTC Amount",
-    bal_dia: "Diamond Amount",
+    bal_dia: "HACD Amount",
 
     call_count: "Call Count",
     call_times: " times",

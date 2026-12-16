@@ -1,7 +1,7 @@
 module.exports = {
 
     block: "Block",
-    block_intro: "Block summary",
+    block_intro: "Summary",
 
     height: "Height",
     hash: "Hash",

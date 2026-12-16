@@ -40,7 +40,7 @@
         </div>
         [: } :]
         <div class="pcard info">
-            <h3 class="hdtt">[:=lang.transaction.trs_intro || "交易概要":]</h3>
+            <h3 class="hdtt">● [:=lang.transaction.trs_intro || "交易概要":]</h3>
             <div class="content">
                 <p class="row r1"><label>[:=lang.transaction.trs_summary || "Summary":]: </label>[: if(trsinfo.trs_summary_text){ :]<b>[:=trsinfo.trs_summary_text:]</b>[: if(trsinfo.trs_summary_suffix){ :]<i class="time">[:=trsinfo.trs_summary_suffix:]</i>[: } :][: }else{ :]<b>[:=trsinfo.type:]</b>[: } :]</p>
                 <p class="row"><label>[:=lang.transaction.trs_hash || "哈希":]: </label><b class="hx">[:=hx:]</b></p>

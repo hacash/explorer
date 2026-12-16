@@ -28,7 +28,7 @@
 
         [: if(this.have){ :]
         <div class="pcard info">
-            <h3 class="hdtt">[:=lang.contract.contract_intro || "合约概要":]</h3>
+            <h3 class="hdtt">● [:=lang.contract.contract_intro || "合约概要":]</h3>
             <div class="content">
                 <div class="wbox">
                     <p class="li">[:=lang.contract.address || "合约地址":]:
@@ -77,7 +77,7 @@
              render the minimal page (address + balance + code card), not
              not-found -->
         <div class="pcard info">
-            <h3 class="hdtt">[:=lang.contract.contract_intro || "合约概要":]</h3>
+            <h3 class="hdtt">● [:=lang.contract.contract_intro || "合约概要":]</h3>
             <div class="content">
                 <div class="wbox">
                     <p class="li">[:=lang.contract.address || "合约地址":]:
@@ -93,7 +93,7 @@
              on-chain state exists), never on bare not-found/invalid pages -->
         [: if(this.bls && (this.have || sto_mode == 'ok')){ :]
         <div class="pcard balance">
-            <h3 class="hdtt">₿ [:=lang.contract.balance_title || "地址余额":]</h3>
+            <h3 class="hdtt">✦ [:=lang.contract.balance_title || "地址余额":]</h3>
             <div class="content">
                 <div class="wbox">
                     <p class="li">[:=lang.contract.bal_hac || "HAC 余额":]: <b>ㄜ[:=toThousands(bls.hacash):] [:=hac_note:]</b></p>

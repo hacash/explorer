@@ -71,11 +71,20 @@ function groupDec(s) {
 // messages groups; each group is included only when present upstream so an
 // old hascan simply renders fewer rows, and an empty payload (no group at
 // all) keeps the whole box hidden
+// activity box payload with a guaranteed shape: the template renders it
+// unconditionally, so every field always exists — degraded upstreams show
+// '--' (the insc_ops breakdown stays an empty object, its muted line just
+// renders blank until the indexer answers with the op groups)
 function buildActivity(stats) {
-    let ch = stats.channels
-    , ins = stats.inscriptions
-    , msg = stats.messages
-    , act = {}
+    let ch = stats && stats.channels
+    , ins = stats && stats.inscriptions
+    , msg = stats && stats.messages
+    , act = {
+        channels: { open_total: '--', close_total: '--' },
+        insc_total: '--',
+        insc_ops: {},
+        messages: { message_total: '--', blob_total: '--' },
+    }
 
     if(ch && (ch.open_total != undefined || ch.close_total != undefined)) {
         act.channels = {
@@ -117,7 +126,7 @@ function buildActivity(stats) {
         }
     }
 
-    return Object.keys(act).length ? act : null
+    return act
 }
 
 // display trim for decimal supply strings: fullnode doubles carry up to 10
@@ -176,7 +185,19 @@ function burnOut(s) {
 }
 
 function buildBurn(burn) {
-    if(!burn) return null
+    // degraded upstream: keep the card structure with '--' so the template
+    // can render unconditionally and the layout does not jump on recovery
+    if(!burn) {
+        let lines = []
+        for(let i in burnSumLineKeys) {
+            let k = burnSumLineKeys[i]
+            lines.push({ key: k, amt: '--', tattr: '' })
+            if(k === 'burned_legacy_tx_extra9_fee') {
+                lines.push({ key: burnSubKey, cls: ' sub', sub: true, amt: '--', tattr: '' })
+            }
+        }
+        return { total: '--', tattr: '', lines: lines }
+    }
     // total: upstream aggregate + blackhole (exact string math); fallback to
     // the explicit component sum when the aggregate field is missing
     let total = ''
@@ -189,7 +210,7 @@ function buildBurn(burn) {
             if(burn[k] != undefined) total = addDec(total === '' ? '0' : total, burn[k]) || total
         }
     }
-    if(total === '') return null
+    if(total === '') return buildBurn(null)
     // lines: the components that sum exactly to the total, with the diamond
     // bid sub-item slotted after the legacy fee line it is included in
     let lines = []
@@ -208,7 +229,7 @@ function buildBurn(burn) {
         lines.push(Object.assign({ key: k }, burnOut(burn[k])))
         has = true
     }
-    if(!has && burn[burnSubKey] == undefined) return null
+    if(!has && burn[burnSubKey] == undefined) return buildBurn(null)
     if(has && burn[burnSubKey] != undefined && !lines.some(function(l){ return l.key === burnSubKey })) {
         // no blackhole line to anchor after (old fullnode): append the sub-item
         lines.push(Object.assign({ key: burnSubKey, cls: ' sub', sub: true }, burnOut(burn[burnSubKey])))
@@ -265,26 +286,27 @@ exports.datas = async function(cnf, ctx)
 
     let stats = (eco && eco.ret === 0 && eco.stats) ? eco.stats : null
 
-    // band payload: null (indexer down / bad data) -> template skips it all
-    let band = null
-    if(stats) {
-        band = {
-            assets: {
-                create_total: fmtNum(stats.assets && stats.assets.create_total),
-                transfer_total: fmtNum(stats.assets && stats.assets.transfer_total),
-            },
-            contracts: {
-                deploy_total: fmtNum(stats.contracts && stats.contracts.deploy_total),
-                update_total: fmtNum(stats.contracts && stats.contracts.update_total),
-                maincall_total: fmtNum(stats.contracts && stats.contracts.maincall_total),
-                maincall_recent: fmtNum(stats.contracts && stats.contracts.maincall_recent),
-            },
-            p2sh_total: fmtNum(stats.script && stats.script.p2sh_total),
-
-            // optional activity box (old hascan without the channels /
-            // inscriptions / messages groups -> null -> box stays hidden)
-            activity: buildActivity(stats),
-        }
+    // band payload always carries the full card shape: a missing indexer
+    // yields '--' fields so the template renders unconditionally and the
+    // band never disappears or crashes the page
+    let band = stats ? {
+        assets: {
+            create_total: fmtNum(stats.assets && stats.assets.create_total),
+            transfer_total: fmtNum(stats.assets && stats.assets.transfer_total),
+        },
+        contracts: {
+            deploy_total: fmtNum(stats.contracts && stats.contracts.deploy_total),
+            update_total: fmtNum(stats.contracts && stats.contracts.update_total),
+            maincall_total: fmtNum(stats.contracts && stats.contracts.maincall_total),
+            maincall_recent: fmtNum(stats.contracts && stats.contracts.maincall_recent),
+        },
+        p2sh_total: fmtNum(stats.script && stats.script.p2sh_total),
+        activity: buildActivity(stats),
+    } : {
+        assets: { create_total: '--', transfer_total: '--' },
+        contracts: { deploy_total: '--', update_total: '--', maincall_total: '--', maincall_recent: '--' },
+        p2sh_total: '--',
+        activity: buildActivity(null),
     }
 
     return {

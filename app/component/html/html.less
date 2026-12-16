@@ -131,12 +131,26 @@ a {
 }
 
 
+/////////////////////////////////////////////////////////////
+// Layout tokens (site-wide: html.less is merged into every view bundle
+// before the page's own less, so these are visible everywhere)
+// @sec-gap       vertical rhythm unit (homepage section margins, card rows)
+// @container-pad fixed horizontal page padding — viewport-independent by
+//                design: the old 1% padding scaled with the window and made
+//                every vertical gap shift as the window resized
+@sec-gap: 20px;
+@container-pad: 12px;
+@container-max: 960px;   // container box width; content = max - 2 * pad
+
 .container{
     display: block;
     margin: 0 auto;
-    padding: 1%;
-    width: 98%;
-    max-width: 900px;
+    // vertical spacing is owned by explicit section/card margins, never by
+    // container padding; the horizontal pads are fixed so the content width
+    // is identical at every window size
+    padding: 0 @container-pad;
+    width: 100%;
+    max-width: @container-max;
 }
 
 

@@ -1,7 +1,7 @@
 module.exports = {
 
     address: "Address",
-    address_intro: "Address summary",
+    address_intro: "Summary",
 
     tag_contract: "Contract",
     tag_scriptmh: "ScriptMH (P2SH)",
@@ -62,7 +62,7 @@ module.exports = {
     contract_abstcalls: "Abstract calls",
     contract_userfuncs: "User functions",
 
-    cha_check: "Operation log",
+    cha_check: "Operation",
     cha_notes: "Open amounts",
     cha_type: "Type",
     cha_open: "Channel open",

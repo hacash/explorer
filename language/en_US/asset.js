@@ -1,7 +1,7 @@
 module.exports = {
 
     asset_title: "Asset",
-    asset_intro: "Asset summary",
+    asset_intro: "Summary",
 
     serial: "Serial",
     ticket: "Ticket",

@@ -180,6 +180,10 @@
 
 
 .ppage{
+    // page-level breathing that used to come from the container's 1%
+    // vertical padding (which scaled with the window); the container is
+    // flat now, so the detail pages own their top/bottom spacing
+    padding: @container-pad 0;
     .crumb{
         padding-left: 14px;
         *{font-size: 14px;}
@@ -334,6 +338,11 @@
             max-width: 300px;
             min-width: 0;
         }
+    }
+    // the nav bar wraps into 3-4 rows on phones and crowds the header;
+    // mobile navigation lives in the page content instead
+    .navs {
+        display: none;
     }
     .nvs {
         display: flex;

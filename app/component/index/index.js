@@ -69,7 +69,7 @@ const rwdcis = [1,1,2,3,5,8,
 const $blkrwd = $id('blkrwd')
 ;
 
-function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
+function showCoinbasePaceChart(cbh, rwd, circ, burn) {
     // console.log(cbh, rwd, circ, burn)
     // 112358
     var $cblish = $clas($blkrwd, 'cblist')
@@ -121,7 +121,10 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
     , goodcl = bstyle.getPropertyValue('--good').trim() || '#2f7d42'
     , warlcl = bstyle.getPropertyValue('--warn').trim() || '#8a6122'
     ;
-    that.cblist = bs.join('') + `<p class="tt">${ii18n('blkrwd_tt', 'Block reward in 66 years')}<br/>
+    // the chart section may sit anywhere in the page (it is not part of the
+    // supply Vue app's mount root any more), so the three panels are written
+    // straight into the DOM instead of through v-html bindings
+    $clas($blkrwd, 'cblist').innerHTML = bs.join('') + `<p class="tt">${ii18n('blkrwd_tt', 'Block reward in 66 years')}<br/>
         ${ii18n('blkrwd_reduce', 'Reduces to 5 HAC after {d} days{y}').replace('{d}', reduce_days).replace('{y}', ytxt)}<br/>
         ${ii18n('blkrwd_inflation', 'Current annual inflation ratio: {pct}').replace('{pct}', (parseFloat(ch)/chtt*100).toFixed(2) + '%')}</p><svg viewBox="0 0 ${cbsw} ${cbsh}" preserveAspectRatio="none">
         <polyline points="2,${cbsh} ${tlpis.join(' ')} ${cbsw},0 ${cbsw},${cbsh}" stroke-width="1" stroke="${goodcl}" stroke-opacity="0.53" fill="${goodcl}" fill-opacity="0.07" />
@@ -130,7 +133,7 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
     // reward percent
     var ttn = 2200*10000
     var per = parseFloat(rwd) / ttn * 100
-    that.rwdper = `
+    $clas($blkrwd, 'rwdper').innerHTML = `
         <div class="bar">
             <p class="tt">${ii18n('ttspl_minted_hacdper', 'Mined ratio')}</p>
             <div class="sld" style="width: ${per}%"><p>${per.toFixed(2)}%</p></div>
@@ -142,7 +145,7 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
     , bcp1 = circ / ttcc * 100
     , bcp2 = burn / ttcc * 100
     ;
-    that.burner = `
+    $clas($blkrwd, 'burner').innerHTML = `
     <div class="cp c1" style="width: ${bcp1}%"><b>${toThousands(circ.toFixed(1))}</b><i class="tt">${ii18n('ttspl_current_circulation', 'Current circulation')}</i><p>${bcp1.toFixed(1)}%</p></div>
     <div class="cp c2" style="width: ${bcp2}%"><div class="oo"></div><p>${bcp2.toFixed(1)}%</p><i class="tt">${ii18n('ttspl_burned_total', 'Burned total')}</i><b>${toThousands(burn.toFixed(1))}</b></div>
     `
@@ -150,26 +153,11 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
 
 
 // total supply
-;VueCreateAppCommon('supply', {
-    // html con
-    cblist: '',
-    rwdper: '',
-    burner: '',
-    // muted 1-HAC note for the BTC-move subsidy line ('' when zero/absent)
-    // supply data
-    d: { /*
-        current_circulation: 924057.13249348,
-        trsbtc_subsidy: 0,
-        channel_opening: 22,
-        diamond_engraved: 1588,
-        channel_deposit: 73070.004,
-        channel_interest: 1160.9167153,
-        burned_fee: 897158.78422182,
-        transferred_bitcoin: 0,
-        minted_diamond: 96633,
-        burned_diamond_bid: 897158.78422182,
-        block_reward: 1820055, */
-    },
+// supply data feeds two flat sections (coin cards + channel stats); one
+// fetch fans out to both section apps through the notice list, so every
+// card is its own top-level Vue root and no wrapper layer is needed
+;VueCreateAppCommon('coin3', {
+    d: {},
 },{
     toThousands,
     querySupply() {
@@ -186,7 +174,7 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
             }
             // show Chart
             showCoinbasePaceChart(
-                t, data.latest_height,
+                data.latest_height,
                 parseInt(data.block_reward),
                 parseFloat(data.current_circulation),
                 parseFloat(data.burned_fee)
@@ -195,6 +183,16 @@ function showCoinbasePaceChart(that, cbh, rwd, circ, burn) {
     }
 }, function() {
     this.querySupply()
+});
+
+;VueCreateAppCommon('ly2ch', {
+    d: {},
+},{
+    toThousands,
+}, function() {
+    // the coin3 app's single /api/total/supply fetch notifies this section
+    let t = this;
+    allNoticeTotalSupply.push(function(data){ t.d = data })
 });
 
 

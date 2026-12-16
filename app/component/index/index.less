@@ -2,10 +2,6 @@ html, body{
     background-color: #e6e9ee;
 }
 
-.container {
-    max-width: 960px;
-}
-
 #header {
     .tbwp {
         display: none;
@@ -164,7 +160,23 @@ div.pmore{
 
 
 
+/////////////////////////////////////////////////////////////
+// Section rhythm — one gap for the whole homepage, independent of
+// section order: every visible top-level section carries the same top
+// margin, so moving a section never changes the spacing around it.
+// Tune the single variable to retune every gap at once (the eco band's
+// inner grid row gap follows it too); the token itself lives in html.less
+// so every view bundle sees it. The #topsc... margin rule stays commented
+// per the working design (sections flush).
+#topsc, #blkrwd, #coin3, #ecostats, #ly2ch, #ltsdias, #diabid,
+#dfcts, #poolct, #rctblks, #blocks, #tsfs, #contracts, #assets, #actopts,
+#ranking {
+    margin-top: @sec-gap;
+}
+
+
 #topsc {
+    margin: 0px;
     padding: 30px 0;
     background-color: #44648a;
     border-top: 1px solid #00000033;
@@ -264,15 +276,25 @@ div.pmore{
 
 
 #coin3 {
-    padding-top: 12px;
     .flex {
         display: flex;
-        justify-content: space-between;
+        gap: @sec-gap;
+        align-items: stretch;
     }
     .box {
-        width: 31.6%;
+        width: calc((100% - 2 * @sec-gap) / 3);
+        // equal-height coin cards: the box stretches to the row height and
+        // the inner wrap fills it, so HAC/HACD/BTC share one height however
+        // many rows each holds (same pattern as #ecostats)
+        display: flex;
+        .wrap {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
     }
     .con {
+        flex: 1;
         padding: 10px;
         min-height: 164px;
     }
@@ -481,6 +503,7 @@ div.pmore{
                 font-weight: bold;
             }
             i {
+                line-height: 12px;
                 color: var(--txt-dim, #00000044);
             }
             .oo {
@@ -513,7 +536,7 @@ div.pmore{
 #ly2ch {
     // margin-top: 20px;
     .container {
-        padding-bottom: 0;
+        // padding-bottom: 0;
     }
     .wrap .con {
         // padding-bottom: 0;
@@ -529,7 +552,7 @@ div.pmore{
             color: var(--txt-dim, #aaa);
         }
         b {
-            font-size: 18px;
+            font-size: 15px;
             color: var(--accent, cornflowerblue);
             &.green {
                 color: var(--good, mediumseagreen);
@@ -775,7 +798,7 @@ div.pmore{
     .poolcharts {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
+        gap: @sec-gap;
         text-align: left;
     }
     .poolchart {
@@ -1286,17 +1309,10 @@ div.pmore{
 @media screen and (max-width: @mobile_width) {
 
 
-    // compact header: keep the navs bar visible & wrapping on narrow screens
-    // (homepage logo/search live in the #topsc hero below, header .tbwp stays hidden)
+    // mobile header: the navs bar is hidden (header.less mobile block) and
+    // the homepage logo/search live in the #topsc hero below
     #header{
         margin-bottom: 0;
-        .nvs{
-            justify-content: center;
-        }
-        .nv{
-            padding: 4px 9px;
-            font-size: 13px;
-        }
     }
 
     .mtable.mbfix {
@@ -1368,6 +1384,15 @@ div.pmore{
             }
         }
     }
+
+    #blkrwd {
+        .burner {
+            height: 40px;
+        }
+        .oo {
+            display: none;
+        }
+    }
     
     #coin3 {
         padding: 0;
@@ -1383,8 +1408,13 @@ div.pmore{
             display: block;
         }
         .box, .con {
+            display: block;
             width: auto;
             min-height: 0;
+        }
+        .box .wrap {
+            display: block;
+            width: auto;
         }
         .lg {
             top: 18px;
@@ -1392,23 +1422,16 @@ div.pmore{
         }
     }
 
-    // reward chart: fluid flex row instead of the fixed 1000px scroll box
-    // (bars share the width proportionally; the tiny per-bar value labels
-    // cannot fit at phone widths, so they hide and the svg caption stays)
+    // the 66-bar reward chart keeps a fixed readable width on phones and
+    // scrolls horizontally inside its wrapper, mirroring the fork monitor
+    // (#rctblks): bars stay ~12px wide with their labels instead of
+    // collapsing to a few pixels
     #blkrwd {
-        .rwdper {
-            .sld {
-                p {
-                    right: -40px;
-                    color: var(--good, green);
-                }
-            }
+        .cbwrap {
+            overflow-x: auto;
         }
         .cblist {
-            width: 100%;
-            i {
-                display: none;
-            }
+            min-width: 932px;
         }
         .con {
             padding: 20px 5px;
@@ -1695,17 +1718,24 @@ div.pmore{
 /////////////////////////////////////////////////////////////
 
 #ecostats {
-    padding-top: 12px;
+    // two explicit card groups (3 + 2): the flex gap and the card widths
+    // are derived from @sec-gap, so every horizontal gap, the vertical gap
+    // between groups and the section rhythm are all the same variable
     .flex {
         display: flex;
-        justify-content: space-between;
+        gap: @sec-gap;
         align-items: stretch;
-        // the 5 cards wrap 3 + 2: without an explicit row gap the second
-        // row (On-chain Activity / Protocol burn) touched the first
-        row-gap: 25px;
+        & + .flex {
+            margin-top: @sec-gap;
+        }
+    }
+    .g1 .box {
+        width: calc((100% - 2 * @sec-gap) / 3);
+    }
+    .g2 .box {
+        width: calc((100% - @sec-gap) / 2);
     }
     .box {
-        width: 31.6%;
         display: flex;
         .wrap {
             display: flex;
@@ -1787,6 +1817,12 @@ div.pmore{
         .flex {
             display: block;
         }
+        // the desktop group-width calc rules (.g1/.g2 .box) outrank this
+        // block's plain .box reset, so they need their own explicit reset
+        // or the cards keep half/third widths on phones
+        .g1 .box, .g2 .box {
+            width: auto;
+        }
         .box {
             display: block;
             width: auto;
@@ -1801,6 +1837,18 @@ div.pmore{
         .wrap h1 {
             padding-top: 20px;
             color: var(--txt-main, #233);
+        }
+        // protocol burn rows: the flex label+value row squeezed long labels
+        // and numeric values on narrow screens; block stacking avoids the
+        // width overflow
+        .b5 .li {
+            display: block;
+            label {
+                display: block;
+            }
+            b {
+                display: block;
+            }
         }
         .li {
             label.ds {
@@ -1859,15 +1907,6 @@ div.pmore{
 // mobile keeps stacking full-width via the block above
 @media screen and (min-width: (@mobile_width + 1)) {
     #ecostats {
-        // five boxes overflow one row by design: wrap 3 + 2; row-2 cards span
-        // 48.7% so the leftover gap (100 - 2*48.7 = 2.6%) matches row 1's
-        // space-between gap ((100 - 3*31.6)/2 = 2.6%) instead of widening
-        .flex {
-            flex-wrap: wrap;
-        }
-        .box.b4, .box.b5 {
-            width: 48.7%;
-        }
         // a lone surviving box (hascan or fullnode degraded) uses the row
         .box:first-child:last-child {
             width: 100%;
