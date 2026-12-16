@@ -1,7 +1,7 @@
 module.exports = {
 
     block: "区块",
-    block_intro: "区块详情",
+    block_intro: "区块概要",
 
     height: "高度",
     hash: "哈希值",
@@ -16,8 +16,6 @@ module.exports = {
     msg_unknown: "未知",
     txcount: "交易数量",
     txlist: "交易列表",
-
-    notfind: "对不起，找不到要查询的区块",
 
     // block summary chips (B2s)
     sum_title: "本区块摘要",
@@ -37,8 +35,8 @@ module.exports = {
     sum_fee: "手续费",
 
     // adjacent height nav + height jump (A5)
-    prev_height: "高度-1",
-    next_height: "高度+1",
+    prev_height: "上一区块",
+    next_height: "下一区块",
     jump_to: "高度或区块哈希",
     jump_btn: "跳转",
     jump_invalid: "请输入区块高度或 64 位区块哈希",

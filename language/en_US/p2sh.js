@@ -6,9 +6,11 @@ module.exports = {
 
     total: "Total discovered",
 
-    list_title: "First Seen List",
+    list_title: "First-seen list",
     col_addr: "P2SH Address",
-    col_first: "First Seen",
+    col_proof: "First proof tx",
+    proof_none: "No proof tx seen yet",
+    col_first: "First seen",
 
     empty: "No P2SH address records yet",
     degraded: "Index service temporarily unavailable, it will recover automatically",

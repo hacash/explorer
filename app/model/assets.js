@@ -12,6 +12,16 @@ let pendingAssetsPage1 = {};
 // apart from "no data yet"; degraded responses must never be cached
 function degradedList() { return { ret: 0, addrs: {}, list: [], degraded: true } }
 
+// clamp pagination so malformed/huge query strings stay within sane bounds
+// (hascan's pagination() caps limit at 100; same bounds as the p2sh model)
+function pageOf(opts) {
+    return opts.page > 0 ? parseInt(opts.page) : 1
+}
+
+function limitOf(opts) {
+    return opts.limit > 0 ? Math.min(parseInt(opts.limit), 100) : 20
+}
+
 function safe(q, tag) {
     return q.catch(e => {
         console.log('[assets] indexer unavailable, degraded fallback:', tag, e && e.message || e)
@@ -21,7 +31,7 @@ function safe(q, tag) {
 
 exports.list = async function(ctx, opts) {
     opts = opts || {}
-    let limit = opts.limit || 20
+    let limit = limitOf(opts)
     if(opts.page1) {
         let chkey = cacheKey + limit
         let cached = ctx.cache.get(chkey)
@@ -40,7 +50,7 @@ exports.list = async function(ctx, opts) {
         if(res.ret === 0 && !res.degraded) ctx.cache.set(chkey, res, cacheTtl)
         return res
     }
-    return await safe(hascan.query('ecosystem/assets', { page: opts.page || 1, limit }), 'list')
+    return await safe(hascan.query('ecosystem/assets', { page: pageOf(opts), limit }), 'list')
 }
 
 exports.detail = async function(ctx, serial) {

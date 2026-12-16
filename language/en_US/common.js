@@ -4,20 +4,20 @@ module.exports = {
 
     lang: "English",
 
-    index_page: "Index",
+    index_page: "Home",
 
-    confirm_tip: "Note: only display data confirmed by 4 blocks and no less than 0.0001 HAC transfer records",
+    confirm_tip: "Only transfers with at least 4 block confirmations and a value of 0.0001 HAC or more are shown.",
 
     // unified error card (address / block / tx pages)
     notfind: "Not found",
-    notfind_desc: "Sorry, the queried block or transaction does not exist. Please check your input.",
-    invalid_input: "Invalid address format or the address does not exist",
-    invalid_input_desc: "Please double-check the address. Addresses are composed of letters and numbers and are case-sensitive.",
+    notfind_desc: "The queried block or transaction does not exist. Check your input and try again.",
+    invalid_input: "Invalid address format or non-existent address",
+    invalid_input_desc: "Double-check the address. Addresses contain only letters and numbers and are case-sensitive.",
     back_home: "Back to home",
 
     // empty placeholder (e.g. block page empty tx list)
-    none: "- none -",
+    none: "None",
 
-    hip8drawtip: `The HIP-8 image you are seeing may not be correct, please use the latest version of <a target="_blank" href="https://www.google.com/chrome/">Chrome browser</a> to see the correct rendering.`
+    hip8drawtip: `HIP-8 images may render incorrectly in this browser. Use the latest <a target="_blank" href="https://www.google.com/chrome/">Chrome</a> to see the correct rendering.`
     
 }

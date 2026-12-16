@@ -1,5 +1,13 @@
 
 const number = koappx.util('number');
+const amount = koappx.util('amount');
+
+// PH1-25: muted "(12.5) / (≈0.32) / (<0.01)" annotation html for the HAC
+// protocol_cost, a wire "mantissa:unit" string from hascan ("8:248" -> 8 HAC).
+function amtNote(v) {
+    return /^\d+:\d+$/.test((v === undefined || v === null ? '' : v + '').trim())
+        ? amount.wireNote(v) : amount.mantissaNote(v)
+}
 
 
 function escapeHtml(v) {
@@ -124,6 +132,7 @@ exports.datas = async function(cnf, ctx)
             issuer: escapeHtml(issuer),
             height: a && a.height ? escapeHtml(a.height) : '',
             pcost: a && a.protocol_cost != undefined ? escapeHtml(a.protocol_cost) : '',
+            pcost_note: a && a.protocol_cost != undefined ? amtNote(a.protocol_cost) : '',
             meta: c ? (c.metadata === true ? 'true' : (c.metadata === false ? 'false' : '-')) : '-',
         },
     }

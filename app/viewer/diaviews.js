@@ -3,6 +3,16 @@
 const fullnode = koappx.model('fullnode');
 const datautil = koappx.util('datas');
 const number = koappx.util('number');
+const amount = koappx.util('amount');
+
+// PH1-25: muted "(12.5) / (≈0.32) / (<0.01)" annotation html for HAC values
+// shown in raw units. Node versions differ in the wire shape of some fields
+// (diamond bid_fee is a "mantissa:unit" string here, a raw mantissa int on
+// older nodes), so dispatch on the shape; client twin is hacNoteHtml().
+function amtNote(v) {
+    return /^\d+:\d+$/.test((v === undefined || v === null ? '' : v + '').trim())
+        ? amount.wireNote(v) : amount.mantissaNote(v)
+}
 
 // html-escape user-controlled strings at the data exit (tppl `[:=x:]` does NOT escape)
 function escapeHtml(v) {
@@ -48,9 +58,25 @@ exports.datas = async function(cnf, ctx)
         params.name = dianames
     }
 
-    // query
-    let res = await fullnode.query('diamond/views', params);
-    let latest_number = res.latest_number;
+    // query; upstream unavailable (connection error / timeout / non-json)
+    // degrades to an empty list so the existing empty UI renders HTTP 200,
+    // never a 500
+    let res = await fullnode.query('diamond/views', params).catch(e => {
+        console.log('[diaviews] fullnode unavailable, empty fallback:', e && e.message || e)
+        return null
+    });
+    // malformed/partial upstream shapes must not throw: no list -> empty page
+    let dlist = (res && Array.isArray(res.list)) ? res.list : [];
+    // PH1-25: per-diamond raw-unit bid fee annotation
+    for(let i in dlist) {
+        dlist[i].bid_fee_note = amtNote(dlist[i].bid_fee)
+    }
+    // latest minted diamond number drives the pager; bad/missing value -> 0
+    // (pager falls back to page 1, page shows no total)
+    let latest_number = parseInt(res && res.latest_number);
+    if(!(latest_number > 0)) {
+        latest_number = 0
+    }
     // console.log(res);
     // res = datautil.list_to_table(lidt.list, ret_table_keys);
 
@@ -67,7 +93,7 @@ exports.datas = async function(cnf, ctx)
         },
         curdianum: latest_number,
         dianames: escapeHtml(dianames),
-        diamonds: res.list,
+        diamonds: dlist,
     }
 
     return pdata;

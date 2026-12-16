@@ -2,12 +2,9 @@
 
 #channel{
 
-
-
     a{
         word-break: break-all;
-        // color: deepskyblue;
-        color: #3c78c2;
+        color: var(--link);
     }
     a:hover{
         text-decoration: underline;
@@ -16,73 +13,82 @@
     .pcard{
         .row{
             display: block;
-            // background: #996;
             padding: 10px 0;
             label{
                 display: inline-block;
                 width: 120px;
                 padding-right: 20px;
-                color: #aaa;
+                color: var(--txt-dim);
                 font-size: 13px;
                 text-align: right;
             }
             b{
                 display: inline;
                 font-size: 15px;
-                color: #333;
+                color: var(--txt-main);
             }
             b.hx{
-                color: darkseagreen;
+                color: var(--txt-dim);
                 font-size: 12px;
                 word-break: break-all;
             }
             b.addr{
                 font-size: 14px;
             }
+            // truncated channel id; the shared hover copy chip (html.js
+            // .addrstr) offers the full value from the title attribute
+            b.cid{
+                font-family: monospace;
+                font-size: 14px;
+                cursor: pointer;
+                border-bottom: 1px dashed var(--ln-strong);
+            }
             b.stat{
                 display: inline-block;
                 height: 16px;
                 line-height: 18px;
                 padding: 4px 6px 4px 6px;
-                color: #e47211;
+                color: var(--warn);
                 font-weight: bold;
                 font-size: 12px;
                 border-radius: 2px;
-                border: 2px solid #e47211;
+                border: 2px solid var(--warn);
                 vertical-align: middle;
             }
             b.stat.s0{
-                color: #22ac07;
-                border-color: #22ac07;
+                color: var(--good);
+                border-color: var(--good);
             }
             b.stat.s1{
-                color: #FFF;
-                background-color: #d602a1;
-                border-color: #d602a1;
-            }
-            b.stat.s2{
-                color: #e47211;
-                border-color: #e47211;
+                color: var(--btn-pri-tx);
+                background-color: var(--btn-danger-bg);
+                border-color: var(--btn-danger-bg);
             }
             b.stat.s3{
-                color: #963e04;
-                border-color: #963e04;
+                color: var(--txt-main);
+                border-color: var(--bad);
             }
             i.time{
                 font-size: 15px;
-                color: #996;
+                color: var(--txt-dim);
             }
             a.hei{
                 font-size: 15px;
             }
         }
+        // challenge / close-distribution bands: subtle theme fills
         .row.aps {
-            background-color: rgb(248, 223, 243);
+            background-color: var(--bg-soft);
         }
         .row.fla {
-            background-color: rgb(241, 225, 223);
+            background-color: var(--bg-softer);
+            b{
+                color: var(--txt-dim);
+                font-size: 13px;
+                word-break: break-all;
+            }
         }
-        
+
 
     }
 
@@ -94,23 +100,25 @@
     
     .actions{
         .kind{
-            color: #996;
+            color: var(--hdtt-tx);
         }
         .other{
-            color: #999;
+            color: var(--txt-faint);
         }
     }
 
+    // errcard message: bare <p> inherits UA black (invisible on the dark
+    // card surface) — html.less has no base text color for card content
+    .errcard .emsg {
+        color: var(--txt-main);
+    }
 
-    .notfind{
-        display: block;
-        margin: 40px;
-        padding: 40px;
-        text-align: center;
-        border: 1px #bbb dashed;
-        p{
-            color: #996;
-            font-size: 20px;
+    @media screen and (max-width: @mobile_width)  {
+        .pcard .row label {
+            display: block;
+            width: auto;
+            padding-right: 0;
+            text-align: left;
         }
     }
 

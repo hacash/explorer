@@ -8,6 +8,10 @@ const fullnode = koappx.model('fullnode');
 // cache key
 const ck_hsrtcts = "hashrate_charts";
 
+// in-flight dedup so a cold-cache burst of homepage views shares one
+// upstream call (same pattern as the pool model)
+let pending_charts = null;
+
 module.exports = async function(cnf, ctx){
 
     // check cache
@@ -17,19 +21,31 @@ module.exports = async function(cnf, ctx){
         return
     }
 
+    if(!pending_charts) {
+        pending_charts = fullnode.query('hashrate/logs', {scale: 1000, target: true});
+    }
+
     // query from fullnode
     try {
 
-        res = await fullnode.query('hashrate/logs', {scale: 1000, target: true});
+        res = await pending_charts;
         // console.log(res)
-        ctx.cache.set(ck_hsrtcts, res, 60*60); // cache 1hour
+        // upstream answered ret!=0: surface ret:1 instead of apiData()
+        // silently overwriting it, and never cache an error payload
+        if(!res || res.ret) {
+            ctx.apiError((res && (res.err || res.error)) || 'upstream unavailable');
+            return;
+        }
+        ctx.cache.set(ck_hsrtcts, res, 60*60); // cache 1hour (success only)
         ctx.apiData( res )
 
     }catch(e) {
 
-        ctx.apiError(e)
+        ctx.apiError((e && e.message) || 'upstream unavailable')
 
+    }finally {
+        pending_charts = null;
     }
-    
+
 }
     

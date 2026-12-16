@@ -30,7 +30,7 @@
             border-collapse: collapse;
             th{
                 text-align: left;
-                background: #a0cdcd22;
+                background: var(--th-bg);
                 color: var(--txt-dim, #899);
                 font-weight: bold;
                 font-size: 12px;
@@ -55,6 +55,19 @@
                 &.ts{
                     white-space: nowrap;
                     color: var(--txt-dim, #889);
+                }
+                &.proof{
+                    white-space: nowrap;
+                    .txl, .blkl{
+                        color: var(--link, dodgerblue);
+                        &:hover{
+                            text-decoration: underline;
+                        }
+                    }
+                    .noproof{
+                        color: var(--txt-faint, #999);
+                        cursor: help;
+                    }
                 }
                 .addr{
                     color: var(--link, dodgerblue);
@@ -123,6 +136,9 @@
                     display: none;
                 }
                 &.ts{
+                    white-space: normal;
+                }
+                &.proof{
                     white-space: normal;
                 }
             }

@@ -9,4 +9,6 @@ module.exports = {
 
     back_home: "Back to home",
 
+    help_link: "Search guide",
+
 }

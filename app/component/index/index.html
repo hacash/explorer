@@ -7,6 +7,7 @@
 <script src="/jslib/sha3.min.js?v=1"></script>
 <script src="/jslib/diamondbrilliance.min.js?v=1"></script>
 <script src="/jslib/diamondlifegame.min.js?v=1"></script>
+<script>var index_i18n = [:=i18n_json:];</script>
 
 
 <!----------- top search ------------->
@@ -20,9 +21,10 @@
             <div class="grow">
                 <h1 class="pttl">[:=lang.main.pttl:]</h1>
                 <div class="search">
-                    <input class="input" @keyup="keyEnterSearch" v-model="search_str" placeholder="Search by [:=lang.header.search_input_placeholder:]" />
+                    <input class="input" @keyup="keyEnterSearch" v-model="search_str" placeholder="[:=lang.index.search_placeholder || lang.header.search_input_placeholder:]" />
                     <button @click="clickSearch">[:=lang.header.search:]</button>
                 </div>
+                <a class="herolnk" href="/help">[:=lang.index.guide_link || "New to Hacash? Read the guide →":]</a>
             </div>
         </div>
     </div>
@@ -59,8 +61,8 @@
                 <div class="con">
                     <div class="li"><label>[:=lang.main.ttspl_total || "总量":]</label><b>{{toThousands(16777216)}}</b></div>
                     <div class="li"><label>[:=lang.main.ttspl_minted_diamond || "已挖出":]</label><b class="nn">{{toThousands(d.minted_diamond)}}</b></div>
-                    <div class="li"><label>[:=lang.main.ttspl_hacd_average_bid || "平均HAC竞价":]</label><b>ㄜ{{(parseFloat(d.burned_diamond_bid)/0.9/(parseInt(d.minted_diamond)-30000)).toFixed(2)}}</b></div>
-                    <div class="li"><label>[:=lang.main.ttspl_hacd_inscription || "累计铭刻":]</label><b>{{d.diamond_engraved}}</b></div>
+                    <div class="li"><label>[:=lang.main.ttspl_hacd_average_bid || "平均HAC竞价":]</label><b>{{(parseFloat(d.burned_diamond_bid)/0.9/(parseInt(d.minted_diamond)-30000)).toFixed(2)}} HAC</b></div>
+                    <div class="li"><label>[:=lang.main.ttspl_hacd_inscription || "累计铭刻":]</label><b>{{toThousands(d.diamond_engraved)}}</b></div>
                     <div class="li"><label>[:=lang.main.ttspl_hacd_visualization || "可视化协议":]</label><b>{{3}}</b></div>
                     <div class="li time"><label>[:=lang.main.ttspl_mintstart || "开始时间":]</label><b>[:=iscn?'2019-5-16':'May 16, 2019':]</b></div>
                 </div>
@@ -73,9 +75,8 @@
                 <div class="con">                    
                     <div class="li"><label>[:=lang.main.ttspl_total || "总量":]</label><b>{{toThousands(21000000)}}</b></div>
                     <div class="li"><label>[:=lang.main.ttspl_transferred_bitcoin || "已转移比特币":]</label><b class="nn">{{toThousands(d.transferred_bitcoin)}}</b></div>
-                    <div class="li"><label>[:=lang.main.ttspl_btcmove_subsidy || "HAC补偿":]</label><b>ㄜ{{toThousands(parseFloat(d.trsbtc_subsidy).toFixed(1))}}</b></div>
-                    <div class="li no"><label>-</label><b>-</b></div>
-                    <div class="li no"><label>-</label><b>-</b></div>
+                    <div class="li"><label>[:=lang.main.ttspl_btcmove_subsidy || "HAC补偿":]</label><b>{{toThousands(parseFloat(d.trsbtc_subsidy).toFixed(1))}} HAC</b></div>
+                    <div class="li no"><label>[:=lang.main.ttspl_btcmove_status || "跨链状态":]</label><b>[:=lang.main.ttspl_btc_pending || "尚未开启":]</b></div>
                     <div class="li time"><label>[:=lang.main.ttspl_mintstart || "开始时间":]</label><b>[:=iscn?'未开始':'Coming soon':]</b></div>
                 </div>
             </div></div>
@@ -105,7 +106,7 @@
         <div class="wrap">
             <h1 class="tt">[:=lang.main.ttspl_ly2ch || "二层通道数据":]</h1>
             <div class="con">
-                <div class="num"><h6>[:=lang.main.ttspl_channel_of_opening || "已开启通道数：":]</h6><b>{{d.channel_opening}}</b></div>
+                <div class="num"><h6>[:=lang.main.ttspl_channel_of_opening || "已开启通道数：":]</h6><b>{{toThousands(d.channel_opening)}}</b></div>
                 <div class="num"><h6>[:=lang.main.ttspl_located_in_channel || "已存入通道链网络：":]</h6><b>{{toThousands(parseFloat(d.channel_deposit).toFixed(1))}}<i>HAC</i></b></div>
                 <div class="num"><h6>[:=lang.main.ttspl_channel_interest || "通道利息：":]</h6><b class="green">{{toThousands(parseFloat(d.channel_interest).toFixed(1))}}<i>HAC</i></b></div>
             </div>
@@ -116,12 +117,13 @@
 </div>
 
 
-<!----------- ecosystem stats band (rendered only when indexer stats are available) ------------->
+<!----------- ecosystem stats band (boxes render only when their source is available) ------------->
 
-[: if(this.ecostats){ :]
+[: if(this.ecostats || this.burnstats) { :]
 <div id="ecostats" aria-label="[:=lang.main.ecostats_title || '生态统计':]">
     <div class="container">
         <div class="flex">
+            [: if(this.ecostats) { :]
             <div class="mtable mbfix box b1"><div class="wrap">
                 <h1 class="tt">[:=lang.main.ecostats_assets || "资产统计":]</h1>
                 <div class="con">
@@ -136,9 +138,6 @@
                     <div class="li"><label>[:=lang.main.ecostats_updates || "更新总数":]</label><b>[:=ecostats.contracts.update_total:]</b></div>
                     <div class="li"><label>[:=lang.main.ecostats_calls || "累计调用":]</label><b>[:=ecostats.contracts.maincall_total:]</b></div>
                     <div class="li"><label>[:=lang.main.ecostats_calls_recent || "近200块调用":]</label><b>[:=ecostats.contracts.maincall_recent:]</b></div>
-                    [: if(this.ecotop1){ :]
-                    <div class="li topc"><label>[:=lang.main.ecostats_top_contract || "最活跃合约":]</label><b><a target="_blank" title="[:=ecotop1.address:]" href="/contract/[:=ecotop1.address:]">[:=ecotop1.short:]</a><span class="cnt"> ([:=ecotop1.calls:])</span></b></div>
-                    [: } :]
                 </div>
             </div></div>
             <div class="mtable mbfix box b3"><div class="wrap">
@@ -149,99 +148,47 @@
                     <div class="li p2shmore"><a class="lnk" target="_blank" href="/p2sh">[:=lang.main.ecostats_p2sh_more || "查看全部":] &rarr;</a></div>
                 </div>
             </div></div>
+            [: if(ecostats.activity) { :]
+            <div class="mtable mbfix box b4"><div class="wrap">
+                <h1 class="tt">[:=lang.main.ecostats_activity || "链上活动":]</h1>
+                <div class="con">
+                    [: if(ecostats.activity.channels) { :]
+                    <div class="li"><label>[:=lang.main.ecostats_channel_open || "通道开启":]</label><b class="nn">[:=ecostats.activity.channels.open_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_channel_close || "通道关闭":]</label><b>[:=ecostats.activity.channels.close_total:]</b></div>
+                    [: } :]
+                    [: if(ecostats.activity.insc_total) { :]
+                    <div class="li"><label>[:=lang.main.ecostats_insc_ops || "铭文操作":]</label><b>[:=ecostats.activity.insc_total:]</b></div>
+                    [:
+                        var inscbd = [];
+                        for(var inscok in ecostats.activity.insc_ops){
+                            inscbd.push((lang.transaction['act_insc_'+inscok] || inscok) + ' ' + ecostats.activity.insc_ops[inscok])
+                        }
+                    :]
+                    <div class="li"><label class="ds">[:=inscbd.join(' &middot; '):]</label></div>
+                    [: } :]
+                    [: if(ecostats.activity.messages) { :]
+                    <div class="li"><label>[:=lang.main.ecostats_messages || "消息":]</label><b>[:=ecostats.activity.messages.message_total:]</b></div>
+                    <div class="li"><label>[:=lang.main.ecostats_blobs || "Blob 数据":]</label><b>[:=ecostats.activity.messages.blob_total:]</b></div>
+                    [: } :]
+                </div>
+            </div></div>
+            [: } :]
+            [: } :]
+            [: if(this.burnstats) { :]
+            <div class="mtable mbfix box b5 burn"><div class="wrap">
+                <h1 class="tt">[:=lang.main.burn_title || "协议销毁":]</h1>
+                <div class="con">
+                    <div class="li"><label>[:=lang.main.burn_total || "销毁总量":]</label><b class="nn"[:=burnstats.tattr:]>[:=burnstats.total:]</b></div>
+                    [: for(var bi in burnstats.lines) { var bln = burnstats.lines[bi]; :]
+                    <div class="li[:=bln.cls || '':]"><label>[:=lang.main['burn_'+bln.key] || bln.key:][: if(bln.sub) { :] <i class="subnote">([:=lang.main.burn_sub_note || "incl. in Legacy Tx Extra9 Fee":])</i>[: } :]</label><b[:=bln.tattr:]>[:=bln.amt:]</b></div>
+                    [: } :]
+                </div>
+            </div></div>
+            [: } :]
         </div>
     </div>
 </div>
 [: } :]
-
-
-<!----------- indexed assets ------------->
-
-
-<a name="assets"></a>
-<div id="assets" class="mtable mbfix" v-cloak>
-    <div class="container">
-        <div class="wrap">
-            <h1 class="pt">[:=lang.main.assets_title || "资产":]</h1>
-            <div class="con">
-                <table>
-                    <tr class="hd">
-                        <th>[:=lang.main.assets_height || "高度":]</th>
-                        <th class="mbn">[:=lang.main.assets_serial || "Serial":]</th>
-                        <th>[:=lang.main.assets_ticket || "Ticket":]</th>
-                        <th>[:=lang.main.assets_name || "名称":]</th>
-                        <th class="mbn">[:=lang.main.assets_decimals || "精度":]</th>
-                        <th>[:=lang.main.assets_supply || "供应量":]</th>
-                        <th>[:=lang.main.assets_issuer || "发行方":]</th>
-                        <th class="mbn">[:=lang.main.assets_protocol_cost || "协议销毁":]</th>
-                    </tr>
-                    <tr class="row" v-if="assets.length" v-for="one in assets">
-                        <td class="t1 hei"><a target="_blank" :href="'/block/'+one.height">{{one.height}}</a></td>
-                        <td class="t2 mbn"><a target="_blank" :href="'/asset/'+one.serial">#{{one.serial}}</a></td>
-                        <td class="t3 tk"><b>{{one.ticket}}</b></td>
-                        <td class="t4 nm">{{one.name}}</td>
-                        <td class="t5 mbn">{{one.decimal}}</td>
-                        <td class="t6 sup">{{fmtSupply(one.supply, one.decimal)}}</td>
-                        <td class="t7 gray dts"><a target="_blank" :title="one.issuer" :href="'/address/'+one.issuer">{{shortAddress(one.issuer)}}</a></td>
-                        <td class="t8">ㄜ{{one.protocol_cost}}</td>
-                    </tr>
-                </table>
-                <div v-if="assets.length===0 && !adegraded">
-                    <p class="notyet">[:=lang.main.assets_empty || "暂无索引资产 ~":]</p>
-                </div>
-                <div v-if="assets.length===0 && adegraded">
-                    <p class="notyet">[:=lang.main.assets_degraded || "索引服务暂不可用，稍后自动恢复 ~":]</p>
-                </div>
-                <div class="pmore" v-show="afmore">
-                    <a class="button" @click="queryAssets">[:=lang.main.assets_show_more || "查看更多":]</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<!----------- indexed contracts ------------->
-
-
-<a name="contracts"></a>
-<div id="contracts" class="mtable mbfix" v-cloak>
-    <div class="container">
-        <div class="wrap">
-            <h1 class="pt">[:=lang.main.contracts_title || "智能合约":]</h1>
-            <div class="con">
-                <table>
-                    <tr class="hd">
-                        <th>[:=lang.main.contracts_height || "高度":]</th>
-                        <th>[:=lang.main.contracts_contract || "合约":]</th>
-                        <th class="mbn">[:=lang.main.contracts_code_size || "代码大小":]</th>
-                        <th class="mbn">[:=lang.main.contracts_nonce || "Nonce":]</th>
-                        <th>[:=lang.main.contracts_deployer || "部署者":]</th>
-                        <th class="mbn">[:=lang.main.contracts_protocol_cost || "协议销毁":]</th>
-                    </tr>
-                    <tr class="row" v-if="contracts.length" v-for="one in contracts">
-                        <td class="t1 hei"><a target="_blank" :href="'/block/'+one.height">{{one.height}}</a></td>
-                        <td class="t2 gray dts"><a target="_blank" :title="one.address" :href="'/contract/'+one.address">{{shortAddress(one.address)}}</a></td>
-                        <td class="t3 mbn">{{one.code_size}} bytes</td>
-                        <td class="t4 mbn">{{one.nonce}}</td>
-                        <td class="t5 gray dts"><a target="_blank" :title="one.deployer" :href="'/address/'+one.deployer">{{shortAddress(one.deployer)}}</a></td>
-                        <td class="t6">ㄜ{{one.protocol_cost}}</td>
-                    </tr>
-                </table>
-                <div v-if="contracts.length===0 && !cdegraded">
-                    <p class="notyet">[:=lang.main.contracts_empty || "暂无索引合约 ~":]</p>
-                </div>
-                <div v-if="contracts.length===0 && cdegraded">
-                    <p class="notyet">[:=lang.main.contracts_degraded || "索引服务暂不可用，稍后自动恢复 ~":]</p>
-                </div>
-                <div class="pmore" v-show="cfmore">
-                    <a class="button" @click="queryContracts">[:=lang.main.contracts_show_more || "查看更多":]</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 
 
 <!----------- latest diamond minted ------------->
@@ -258,7 +205,7 @@
             <div class="con">
 
                 <div class="dvhipck">
-                    <div class="btns" title="Toggle HACD visualization standard">
+                    <div class="btns" title="[:=lang.main.dvhip_toggle || "Toggle HACD visualization standard":]">
                         <a dvhip="5" class="hipit h5 f [:=(!this.dvhip || this.dvhip==5)?'active':'':]">HIP-5</a>
                         <a dvhip="8" class="hipit h8   [:=this.dvhip==8?'active':'':]">HIP-8</a>
                         <a dvhip="9" class="hipit h9 e [:=this.dvhip==9?'active':'':]">HIP-9</a>
@@ -324,14 +271,14 @@
                         <td class="t1 i">{{i+1}}</td>
                         <td class="t2 diamond">{{li.name}}</td>
                         <td class="t3 addr hd"><a target="_blank" :title="li.belong" :href="'/address/'+li.belong">{{li.belong.substring(0,13)}}...</a></td>
-                        <td class="t4 hx">{{li.tx}}</td>
+                        <td class="t4 hx"><a target="_blank" :title="li.tx" :href="'/tx/'+li.tx">{{li.tx}}</a></td>
                         <td class="t6 addr f"><a target="_blank" :title="li.bid" :href="'/address/'+li.bid">{{li.bid.substring(0,9)}}...</a></td>
-                        <td class="t5 fee">ㄜ{{li.fee}}</td>
+                        <td class="t5 fee" v-html="li.fnote"></td>
                     </tr>
                 </table>
             </div>
             <div v-if="txs.length===0">
-                <p class="notyet">[:=lang.main.diamond_none || "暂无 ~":]</p>
+                <p class="notyet">[:=lang.main.diamond_none || "暂无":]</p>
             </div>
         </div>
 
@@ -351,15 +298,11 @@
                     "<p>全网目标哈希率：<b>{{tg_hs}}</b>， 实时哈希率：<b>{{rt_hs}}</b>，近200天算力相对波动：</p>"
                 :]
             </div>
-            <canvas class="dfctshow" id="dfcts_canvas">
-                Your browser does not support canvas tag.
-            </canvas>
+            <canvas class="dfctshow" id="dfcts_canvas"></canvas>
         </div>
         <div class="wrap">
             <div class="tt">[:=lang.main.hash_power_title_all || "历史总波动曲线" :]</div>
-            <canvas class="dfctshow" id="dfcts_canvas_all">
-                Your browser does not support canvas tag.
-            </canvas>
+            <canvas class="dfctshow" id="dfcts_canvas_all"></canvas>
         </div>
     </div>
 </div>
@@ -371,13 +314,13 @@
 <div id="poolct" class="mtable mbfix" v-cloak>
     <div class="container">
         <div class="wrap">
-            <h1 class="pt">Mining Pool Distribution <span class="tv" v-if="latestHeight">#{{latestHeight}}</span></h1>
+            <h1 class="pt">[:=lang.main.pool_title || "Mining pool distribution":] <span class="tv" v-if="latestHeight">#{{latestHeight}}</span></h1>
             <div class="con">
                 <div class="poolcharts" v-if="periods">
                     <section class="poolchart" v-for="period in periods" :key="period.key">
                         <h2>{{period.label}}</h2>
                         <canvas :id="'pool-pie-'+period.key" width="120" height="120"></canvas>
-                        <p class="total">{{period.total}} blocks</p>
+                        <p class="total">{{period.totalLabel}}</p>
                         <ol>
                             <li v-for="(item, index) in period.items" :key="item.label">
                                 <i :style="'background-color:'+item.color"></i>
@@ -387,7 +330,7 @@
                         </ol>
                     </section>
                 </div>
-                <div class="poolloading" v-else>Loading...</div>
+                <div class="poolloading" v-else>[:=lang.main.pool_loading || "Loading…":]</div>
             </div>
         </div>
     </div>
@@ -403,7 +346,7 @@
         <div class="wrap">
             <h1 class="pt">
                 [:=lang.main.block_forks || "区块监测":]
-                <a class="more" target="_blank" href="/datas/forkblocks.log">Check Fork Log</a>
+                <a class="more" target="_blank" href="/datas/forkblocks.log">[:=lang.main.fork_log || "View fork log":]</a>
             </h1>
             <div class="con">
 
@@ -411,7 +354,6 @@
         </div>
     </div>
 </div>
-
 
 
 <!----------- all blocks ------------->
@@ -437,11 +379,11 @@
                     </tr>
                     <tr class="row" v-for="one in blocks">
                         <td class="t1 hei">{{one.height}}</td>
-                        <td class="t2 gray dts hx"><a target="_blank" :title="one.hash" :href="'/block/'+one.hash">{{one.hash.substring(0,22)+'...'+one.hash.substring(60)}}</a></td>
+                        <td class="t2 gray dts hx"><a target="_blank" :title="one.hash" :href="'/block/'+one.hash">{{one.hash.substring(0,24)+'...'+one.hash.substring(56)}}</a></td>
                         <td class="t3">{{one.txs}}</td>
                         <td class="t5 sienna">{{one.msg=='unknown'?'':one.msg}}</td>
                         <td class="t7 gray dts"><a target="_blank" :title="one.miner" :href="'/address/'+one.miner">{{one.miner.substr(0,13)+'...'}}</a></td>
-                        <td class="t6">ㄜ{{one.reward}}</td>
+                        <td class="t6" v-html="one.rnote"></td>
                         <td class="t8 gray">{{formatDate(new Date(one.time*1000), 'MM-dd hh:mm:ss').replace('','')}}<i class="ago" :data-ts="one.time"></i></td>
                     </tr>
                 </table>
@@ -473,7 +415,7 @@
                         <td class="t0"><a target="_blank" :href="'/block/'+one[0]">{{one[0]}}</a></td>
                         <td class="t1"><a target="_blank" :href="'/address/'+one[1]">{{one[1]}}</a></td>
                         <td class="t2"><a target="_blank" :href="'/address/'+one[2]">{{one[2]}}</a></td>
-                        <td class="t3 amtw"><b :class="{hacd: one[3].indexOf('HACD')>-1, sat: one[3].indexOf('SAT')>-1}">{{one[3]}}</b><div class="per" :style="{width:one[4]}"></div></td>
+                        <td class="t3 amtw"><b :class="{hacd: one[3].indexOf('HACD')>-1, sat: one[3].indexOf('SAT')>-1}"><span v-html="one[3]"></span><span v-html="one[5]"></span></b><div class="per" :style="{width:one[4]}"></div></td>
                     </tr>
                 </table>
                 <div class="pmore">
@@ -484,6 +426,93 @@
     </div>    
 </div>
 
+
+<!----------- indexed contracts ------------->
+
+
+<a name="contracts"></a>
+<div id="contracts" class="mtable mbfix" v-cloak>
+    <div class="container">
+        <div class="wrap">
+            <h1 class="pt">[:=lang.main.contracts_title || "智能合约":]</h1>
+            <div class="con">
+                <table>
+                    <tr class="hd">
+                        <th>[:=lang.main.contracts_height || "高度":]</th>
+                        <th>[:=lang.main.contracts_contract || "合约":]</th>
+                        <th class="mbn">[:=lang.main.contracts_code_size || "代码大小":]</th>
+                        <th class="mbn">[:=lang.main.contracts_nonce || "Nonce":]</th>
+                        <th>[:=lang.main.contracts_deployer || "部署者":]</th>
+                        <th class="mbn">[:=lang.main.contracts_protocol_cost || "协议销毁":]</th>
+                    </tr>
+                    <tr class="row" v-if="contracts.length" v-for="one in contracts">
+                        <td class="t1 hei"><a target="_blank" :href="'/block/'+one.height">{{one.height}}</a></td>
+                        <td class="t2 gray dts"><a class="fulladdr" target="_blank" :title="one.address" :href="'/contract/'+one.address">{{one.address}}</a></td>
+                        <td class="t3 mbn">{{one.code_size}} bytes</td>
+                        <td class="t4 mbn">{{one.nonce}}</td>
+                        <td class="t5 gray dts"><a target="_blank" :title="one.deployer" :href="'/address/'+one.deployer">{{shortAddress(one.deployer)}}</a></td>
+                        <td class="t6" v-html="one.pnote"></td>
+                    </tr>
+                </table>
+                <div v-if="contracts.length===0 && !cdegraded">
+                    <p class="notyet">[:=lang.main.contracts_empty || "暂无索引合约":]</p>
+                </div>
+                <div v-if="contracts.length===0 && cdegraded">
+                    <p class="notyet">[:=lang.main.contracts_degraded || "索引服务暂不可用，稍后自动恢复":]</p>
+                </div>
+                <div class="pmore" v-show="cfmore">
+                    <a class="button" @click="queryContracts">[:=lang.main.contracts_show_more || "查看更多":]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!----------- indexed assets ------------->
+
+
+<a name="assets"></a>
+<div id="assets" class="mtable mbfix" v-cloak>
+    <div class="container">
+        <div class="wrap">
+            <h1 class="pt">[:=lang.main.assets_title || "资产":]</h1>
+            <div class="con">
+                <table>
+                    <tr class="hd">
+                        <th>[:=lang.main.assets_height || "高度":]</th>
+                        <th class="mbn">[:=lang.main.assets_serial || "Serial":]</th>
+                        <th>[:=lang.main.assets_ticket || "Ticket":]</th>
+                        <th>[:=lang.main.assets_name || "名称":]</th>
+                        <th class="mbn">[:=lang.main.assets_decimals || "精度":]</th>
+                        <th>[:=lang.main.assets_supply || "供应量":]</th>
+                        <th>[:=lang.main.assets_issuer || "发行方":]</th>
+                        <th class="mbn">[:=lang.main.assets_protocol_cost || "协议销毁":]</th>
+                    </tr>
+                    <tr class="row" v-if="assets.length" v-for="one in assets">
+                        <td class="t1 hei"><a target="_blank" :href="'/block/'+one.height">{{one.height}}</a></td>
+                        <td class="t2 mbn"><a target="_blank" :href="'/asset/'+one.serial">#{{one.serial}}</a></td>
+                        <td class="t3 tk"><b>{{one.ticket}}</b></td>
+                        <td class="t4 nm">{{one.name}}</td>
+                        <td class="t5 mbn">{{one.decimal}}</td>
+                        <td class="t6 sup">{{fmtSupply(one.supply, one.decimal)}}</td>
+                        <td class="t7 gray dts"><a target="_blank" :title="one.issuer" :href="'/address/'+one.issuer">{{shortAddress(one.issuer)}}</a></td>
+                        <td class="t8" v-html="one.pnote"></td>
+                    </tr>
+                </table>
+                <div v-if="assets.length===0 && !adegraded">
+                    <p class="notyet">[:=lang.main.assets_empty || "暂无索引资产":]</p>
+                </div>
+                <div v-if="assets.length===0 && adegraded">
+                    <p class="notyet">[:=lang.main.assets_degraded || "索引服务暂不可用，稍后自动恢复":]</p>
+                </div>
+                <div class="pmore" v-show="afmore">
+                    <a class="button" @click="queryAssets">[:=lang.main.assets_show_more || "查看更多":]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 
@@ -547,28 +576,28 @@
                     <div class="box t2">
                         <table>
                             <tr>
-                                <th>Height</th>
-                                <th>New Addr</th>
-                                <th>Total Txs</th>
-                                <th>HAC Trs Stats</th>
-                                <th>HACD Trs Stats</th>
-                                <th>BTC Trs Stats</th>
+                                <th>[:=lang.main.block_height || "高度":]</th>
+                                <th>[:=lang.main.rk_newaddr || "New addresses":]</th>
+                                <th>[:=lang.main.rk_totaltxs || "Total txs":]</th>
+                                <th>[:=lang.main.rk_trs_hac || "HAC transfers":]</th>
+                                <th>[:=lang.main.rk_trs_hacd || "HACD transfers":]</th>
+                                <th>[:=lang.main.rk_trs_btc || "BTC transfers":]</th>
                             </tr>
                             <tr v-for="a in actives">
                                 <td class="hei">{{a[0]*2000-2000}} ~</td>
                                 <td>{{a[1]}}</td>
                                 <td>{{a[2]}}</td>
                                 <td class="lvbx">
-                                    <div><label>Amount:</label>{{a[4].toFixed(2)}}</div>
-                                    <div><label>Turnover:</label><i>{{a[3]}}</i> <b>{{(a[4]/supply.current_circulation*100).toFixed(2)}}%</b></div>
+                                    <div><label>[:=lang.main.trs_amount || "金额":]</label>{{Number(a[4]||0).toFixed(2)}}</div>
+                                    <div><label>[:=lang.main.rk_turnover || "换手":]</label><i>{{a[3]}}</i> <b>{{(a[4]/supply.current_circulation*100).toFixed(2)}}%</b></div>
                                 </td>
                                 <td class="lvbx">
-                                    <div><label>Amount:</label>{{a[8].toFixed(2)}}</div>
-                                    <div><label>Turnover:</label><i>{{a[7]}}</i> <b>{{(a[8]/supply.minted_diamond*100).toFixed(2)}}%</b></div>
+                                    <div><label>[:=lang.main.trs_amount || "金额":]</label>{{Number(a[8]||0).toFixed(2)}}</div>
+                                    <div><label>[:=lang.main.rk_turnover || "换手":]</label><i>{{a[7]}}</i> <b>{{(a[8]/supply.minted_diamond*100).toFixed(2)}}%</b></div>
                                 </td>
                                 <td class="lvbx">
-                                    <div><label>Amount:</label>{{a[6]}}</div>
-                                    <div><label>Turnover:</label><i>{{a[5]}}</i> <b>{{(a[6]/(supply.transferred_bitcoin||1)*100).toFixed(2)}}%</b></div>
+                                    <div><label>[:=lang.main.trs_amount || "金额":]</label>{{a[6]}}</div>
+                                    <div><label>[:=lang.main.rk_turnover || "换手":]</label><i>{{a[5]}}</i> <b>{{(a[6]/(supply.transferred_bitcoin||1)*100).toFixed(2)}}%</b></div>
                                 </td>
                             </tr>
                         </table>
@@ -581,15 +610,15 @@
                 <button class="tab t3" v-bind:class="{active: tabn=='bitcoin'}"  @click="selectTop('BTC')">[:=lang.main.rk_tab_bitcoin:]</button>
 
                 <div v-if="list && list.length==0">
-                    <p style="color: #999;">- empty -</p>
+                    <p class="notyet">[:=lang.common.none || "None":]</p>
                 </div>
 
                 <table class="rktable" v-if="list && list.length > 0">
                     <tr>
                         <th>#</th>
-                        <th>Address</th>
-                        <th>Balance</th>
-                        <th>Percent</th>
+                        <th>[:=lang.main.oal_addr || "地址":]</th>
+                        <th>[:=lang.main.rk_balance || "余额":]</th>
+                        <th>[:=lang.main.rk_percent || "占比":]</th>
                     </tr>
                     <tr class="row" v-for="li in list">
                         <td class="n">{{li.num}}</td>

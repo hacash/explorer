@@ -510,3 +510,233 @@ function initTimeAgo() {
 initTimeAgo()
 
 
+/////////////////////////////////////////////////////////////
+//  HAC raw-unit annotations: muted "(12.5) / (≈0.32) / (<0.01)"
+//  notes appended after raw-unit amounts. Client twin of
+//  app/util/amount.js — keep the two in sync.
+/////////////////////////////////////////////////////////////
+
+// wire "mantissa:unit" string -> decimal HAC string ("" when malformed)
+function hacWireToText(v) {
+    let m = /^(\d+):(\d+)$/.exec((v === undefined || v === null ? '' : v + '').trim())
+    if(!m) return ''
+    let digits = m[1].replace(/^0+(?=\d)/, '')
+    let exp = parseInt(m[2], 10) - 248
+    let out
+    if(exp >= 0) {
+        out = digits + (exp ? '0'.repeat(exp) : '')
+    }else{
+        let cut = digits.length + exp
+        out = cut > 0 ? digits.substring(0, cut) + '.' + digits.substring(cut)
+            : '0.' + '0'.repeat(-cut) + digits
+    }
+    return out.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+}
+
+// raw mantissa integer (1e-8 HAC units) -> decimal HAC string
+function hacMantissaToText(v) {
+    let s = (v === undefined || v === null ? '' : v + '').trim()
+    if(!/^\d+$/.test(s)) return ''
+    s = s.replace(/^0+(?=\d)/, '')
+    if(s == '' || s == '0') return '0'
+    let out
+    if(s.length <= 8) out = '0.' + '0'.repeat(8 - s.length) + s
+    else out = s.substring(0, s.length - 8) + '.' + s.substring(s.length - 8)
+    return out.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+}
+
+function _hacSplitDec(dec) {
+    return /^(\d+)(?:\.(\d+))?$/.exec(dec)
+}
+
+function _hacIncDigits(s) {
+    let a = s.split(''), i = a.length - 1
+    while(i >= 0) {
+        if(a[i] == '9') { a[i] = '0'; i-- }
+        else { a[i] = String(parseInt(a[i], 10) + 1); break }
+    }
+    if(i < 0) a.unshift('1')
+    return a.join('')
+}
+
+function _hacDecRound(dec, n) {
+    let m = _hacSplitDec(dec)
+    if(!m) return ''
+    let ip = m[1].replace(/^0+(?=\d)/, '') || '0'
+    let fr = ((m[2] || '') + '0'.repeat(n + 1)).substring(0, n + 1)
+    let keep = fr.substring(0, n)
+    if(parseInt(fr.substring(n, n + 1) || '0', 10) >= 5) {
+        let num = _hacIncDigits((ip == '0' ? '' : ip) + keep)
+        while(num.length < n + 1) num = '0' + num
+        ip = num.substring(0, num.length - n) || '0'
+        keep = num.substring(num.length - n)
+    }
+    let out = ip + (n && keep ? '.' + keep : '')
+    return out.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+}
+
+function _hacDecCompare(a, b) {
+    let pa = _hacSplitDec(a), pb = _hacSplitDec(b)
+    if(!pa || !pb) return 0
+    let ia = pa[1].replace(/^0+(?=\d)/, ''), ib = pb[1].replace(/^0+(?=\d)/, '')
+    if(ia.length != ib.length) return ia.length < ib.length ? -1 : 1
+    if(ia != ib) return ia < ib ? -1 : 1
+    let fa = (pa[2] || '').replace(/0+$/, ''), fb = (pb[2] || '').replace(/0+$/, '')
+    if(fa == fb) return 0
+    return fa < fb ? -1 : 1
+}
+
+// muted "(exact) / (≈rounded) / (<0.01)" note html for an ALREADY-decimal
+// HAC string; '' for empty/zero/unparseable. Internal helper: hacNoteHtml
+// detects the input shape first, hacComboHtml calls this directly with its
+// already-known decimal (a whole-HAC decimal like "10" must never be
+// re-read here as a raw 1e-8 mantissa).
+function _hacNoteDecHtml(dec) {
+    if(!_hacSplitDec(dec)) return ''
+    let norm = dec.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')
+    if(norm == '' || norm == '0' || /^0\.0*$/.test(norm)) return ''
+    let label, title = norm
+    if(_hacDecCompare(norm, '0.01') < 0) {
+        label = '&lt;0.01'
+    }else{
+        let r = _hacDecRound(norm, 2)
+        label = _hacDecCompare(r, norm) == 0 ? r : '≈' + r
+    }
+    // bound the title by prefix truncation (never round: rounding a dust
+    // value at 12 decimals yields "0…", which is shorter than the label)
+    if(title.length > 30) {
+        let head = title.substring(0, 30)
+        title = /[1-9]/.test(head) ? head + '…'
+            : head + '…' + title.replace(/^[^1-9]*/, '').substring(0, 4)
+    }
+    return '<span class="hnote" title="' + title + '">(' + label + ')</span>'
+}
+
+// muted note html for any raw-unit source: a wire "mantissa:unit" string, a
+// raw mantissa integer, or an already-decimal HAC string (auto-detected by
+// shape). Public behavior: unchanged.
+function hacNoteHtml(v) {
+    let dec = ''
+    let s = (v === undefined || v === null ? '' : v + '').trim()
+    if(/^\d+:\d+$/.test(s)) dec = hacWireToText(s)
+    else if(/^\d+$/.test(s)) dec = hacMantissaToText(s)
+    else if(_hacSplitDec(s)) dec = s
+    return _hacNoteDecHtml(dec)
+}
+
+// decimal HAC string -> canonical wire "mantissa:unit" (client twin of
+// app/util/amount.js decToWire — keep the two in sync)
+function hacDecToWire(dec) {
+    let s = (dec === undefined || dec === null ? '' : dec + '').trim()
+    if(!/^\d+(?:\.\d+)?$/.test(s)) return ''
+    if(/^0?\.?0*$/.test(s) || s == '0') return '0:248'
+    let r = _hacDecRound(s, 8)
+    let m = /^((\d+)(?:\.(\d+))?)$/.exec(r)
+    if(!m) return ''
+    let ip = m[2].replace(/^0+(?=\d)/, '')
+    let fr = m[3] || ''
+    let digits = (ip + fr).replace(/^0+(?=\d)/, '') || '0'
+    let unit = 248 - fr.length
+    // trailing-zero normalization only applies to fraction digits — an
+    // integer source's trailing zeros are significant (unit stays 248)
+    if(fr != '') {
+        while(digits.length > 1 && digits.charAt(digits.length - 1) == '0') {
+            digits = digits.slice(0, -1)
+            unit += 1
+        }
+    }
+    return digits + ':' + unit
+}
+
+// Unified HAC amount presentation "ㄜ<mantissa>:<unit> (<decimal note>)"
+// from a wire string, a raw 1e-8 mantissa integer, or a decimal HAC string
+// (client twin of app/util/amount.js comboHtml — keep the two in sync).
+// Whole-HAC integer counts are NOT auto-detected (ambiguous with 1e-8
+// mantissa): pass hacDecToWire(v) for those.
+function hacComboHtml(v) {
+    let s = (v === undefined || v === null ? '' : v + '').trim()
+    let wire = '', dec = ''
+    if(/^\d+:\d+$/.test(s)) { wire = s; dec = hacWireToText(s) }
+    else if(/^\d+$/.test(s)) { wire = s + ':240'; dec = hacMantissaToText(s) }
+    else if(_hacSplitDec(s)) { wire = hacDecToWire(s); dec = s }
+    else return ''
+    if(wire == '') return ''
+    let parts = wire.split(':')
+    let wm = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+    // dec is already decimal here: the decimal-only note builder must be
+    // used, or a whole-HAC value like "10" would be re-detected as a raw
+    // 1e-8 mantissa and noted "(<0.01)" instead of "(10)"
+    let note = _hacNoteDecHtml(dec)
+    return 'ㄜ' + wm + ':' + parts[1] + (note ? ' ' + note : '')
+}
+
+
+/////////////////////////////////////////////////////////////
+// Lazy HacSdkBridge loader (decompile/SDK operations only)
+// The sdk-bridge script is injected on first SDK use, never on page
+// render, so contract/tx pages carry no SDK request until a function or
+// code area is actually expanded. Concurrent callers share one promise.
+/////////////////////////////////////////////////////////////
+
+// keep in sync with SDK_VERSION in static/sdk/sdk-bridge.js
+var HAC_SDK_BRIDGE_VERSION = '2';
+var hacSdkBridgePromise = null;
+
+function loadSdkBridge() {
+    if(typeof window != 'undefined' && window.HacSdkBridge) {
+        return Promise.resolve(window.HacSdkBridge);
+    }
+    if(hacSdkBridgePromise) {
+        return hacSdkBridgePromise;
+    }
+    if(typeof document == 'undefined') {
+        return Promise.reject(new Error('sdk bridge loader: document unavailable'));
+    }
+    hacSdkBridgePromise = new Promise(function(resolve, reject) {
+        var existing = document.querySelector
+            ? document.querySelector('script[data-hac-sdk-bridge]') : null;
+        if(existing && existing.__hacSdkBridgeLoad) {
+            existing.__hacSdkBridgeLoad.then(function() {
+                if(window.HacSdkBridge) {
+                    resolve(window.HacSdkBridge);
+                }else{
+                    if(existing.parentNode) existing.parentNode.removeChild(existing);
+                    reject(new Error('sdk bridge loader: bridge missing after load'));
+                }
+            }, reject);
+            return;
+        }
+        if(existing) {
+            // stale marker without a tracked load (e.g. failed earlier):
+            // remove it so a fresh attempt can load the script
+            if(existing.parentNode) existing.parentNode.removeChild(existing);
+        }
+        var el = document.createElement('script');
+        el.src = '/sdk/sdk-bridge.js?v=' + encodeURIComponent(HAC_SDK_BRIDGE_VERSION);
+        el.async = true;
+        el.setAttribute('data-hac-sdk-bridge', '1');
+        var load = new Promise(function(res, rej) {
+            el.onload = function() {
+                if(window.HacSdkBridge && typeof window.HacSdkBridge.vmCode == 'function') {
+                    res(window.HacSdkBridge);
+                }else{
+                    if(el.parentNode) el.parentNode.removeChild(el);
+                    rej(new Error('sdk bridge loader: invalid sdk-bridge.js'));
+                }
+            };
+            el.onerror = function() {
+                if(el.parentNode) el.parentNode.removeChild(el);
+                rej(new Error('sdk bridge loader: failed to load sdk-bridge.js'));
+            };
+        });
+        el.__hacSdkBridgeLoad = load;
+        load.then(function(br) { resolve(br); }, reject);
+        (document.head || document.documentElement || document.body).appendChild(el);
+    }).then(null, function(err) {
+        // clear the shared in-flight state so a later call can retry
+        hacSdkBridgePromise = null;
+        throw err;
+    });
+    return hacSdkBridgePromise;
+}
+

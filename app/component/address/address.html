@@ -1,12 +1,36 @@
 <script>
      var address = "[:=address:]";
+     var addr_invalid = [:=invalid ? true : false:];
      var addr_assets = [:=json_assets:];
      var addr_diamonds = [:=json_diamonds:];
+     var addr_copy = [:=JSON.stringify(lang.address.addr_copy || "Copy address"):];
+     var addr_copied = [:=JSON.stringify(lang.address.addr_copied || "Copied"):];
+     var dia_ph = [:=JSON.stringify(lang.address.dia_input_ph || "HACD names, comma separated, max 200"):];
+     var ch_open = [:=JSON.stringify(lang.address.cha_open || "Channel open"):];
+     var ch_close = [:=JSON.stringify(lang.address.cha_close || "Channel close"):];
 </script>
 
 <div id="address" class="ppage" v-cloak>
     <div class="container">
-        <p class="crumb"><a href="/">[:=lang.common.index_page || "首页":]</a><i>/</i><span>[:=lang.address.address || "地址":] - <span class="addrstr">[:=address:]</span></span></p>
+        <p class="crumb"><a href="/">[:=lang.common.index_page || "首页":]</a><i>/</i><span>[:=lang.address.address || "地址":] - <span class="addrstr">[:=address:]</span>
+        <!-- explicit copy chip next to the address: the shared hover .copybtn
+             (html.js) covers pointing devices, this one is a tap target for
+             touch screens; both reuse the global copyText() helper -->
+        <i class="cpaddr" :class="{cpok: cpok}" @click="copyaddr" :title="addr_copy_txt">{{cpok ? addr_copied_txt : addr_copy_txt}}</i>
+        <!-- address type badge (phase1 item 20): server-decoded version byte
+             (viewer/address.js addressVersion()); normal wallets render no
+             tag at all, invalid addresses are covered by the error card -->
+        [: if(addr_type){ :]
+        <i class="atag">[:= addr_type == 'contract' ? (lang.address.tag_contract || "Contract") : (lang.address.tag_scriptmh || "ScriptMH (P2SH)") :]</i>
+        [: } :]
+        </span></p>
+        <!-- one-line hint for P2SH scriptmh addresses, linking to the script
+             list; the contract tag above is independent of the hascan contract
+             probe below (a real chain contract absent from the index still
+             gets its tag, just no contract card) -->
+        [: if(addr_type == 'scriptmh'){ :]
+        <p class="typehint">[:=lang.address.scriptmh_hint || "这是一个 ScriptMH (P2SH) 脚本地址，由链上 P2SHScriptProve 交易证明。<a href='/p2sh'>查看 P2SH 脚本列表 →</a>":]</p>
+        [: } :]
         [: if(invalid){ :]
         <div class="pcard errcard">
             <h3 class="hdtt">⚠ [:=lang.common.invalid_input || "地址格式不正确或不存在":]</h3>
@@ -20,14 +44,14 @@
             <h3 class="hdtt">[:=lang.address.address_intro || "概要":]</h3>
             <div class="content">
                 <div class="wbox">
-                    <p class="li">[:=lang.address.hac_amt || "HAC 余额":]: <b>ㄜ[:=toThousands(bls.hacash):]</b> <a class="fmtnote" href="https://hacash.org/HAC-unit?amount=[:=bls.hacash:]" target="_blank">?</a></p>
-                    <p class="li">[:=lang.address.btc_amt || "BTC 余额":]: <b>[:=toThousands(bls.satoshi):]</b> SAT (satoshi)</p>
-                    <p class="li">[:=lang.address.dia_amt || "钻石数量":]: <b>[:=toThousands(bls.diamond):]</b> HACD</p>
+                    <p class="li">[:=lang.address.hac_amt || "HAC 余额":]: <b>ㄜ[:=toThousands(bls.hacash || 0):] [:=hac_note:]</b> <a class="fmtnote" href="https://hacash.org/HAC-unit?amount=[:=bls.hacash || 0:]" target="_blank">?</a></p>
+                    <p class="li">[:=lang.address.btc_amt || "BTC 余额":]: <b>[:=toThousands(bls.satoshi || 0):]</b> SAT (satoshi)</p>
+                    <p class="li">[:=lang.address.dia_amt || "钻石数量":]: <b>[:=toThousands(bls.diamond || 0):]</b> HACD</p>
                 </div>
                 <div class="wbox">
                     <p class="li">[:=lang.address.miner_dia_num || "挖出钻石数量":]: <b>[:=toThousands(cnt.minted_diamond||0):]</b> HACD</p>
-                    <p class="li">[:=lang.address.miner_blk_rwd || "共获得区块奖励":]: <b>ㄜ[:=toThousands(cnt.block_reward||0):]</b></p>
-                    <p class="li">[:=lang.address.miner_fee_use || "消耗HAC费用":]: <b>ㄜ[:=toThousands((cnt.used_fee||0.0).toFixed(4)):]</b>
+                    <p class="li">[:=lang.address.miner_blk_rwd || "共获得区块奖励":]: <b>[:=toThousands(cnt.block_reward||0):] HAC</b></p>
+                    <p class="li">[:=lang.address.miner_fee_use || "消耗HAC费用":]: <b>[:=(isFinite(parseFloat(cnt.used_fee)) ? parseFloat(cnt.used_fee) : 0).toFixed(4):] HAC</b>
                     </p>
                     <p class="li">[:=lang.address.first_seen || "首次记录时间（索引）":]: <b>[: if(cnt.timestamp > 0){ :]{{formatDate(new Date([:=cnt.timestamp:]*1000), 'yyyy-MM-dd')}}[: } else { :]-[: } :]</b></p>
                 </div>
@@ -63,15 +87,58 @@
                 <div class="content">
                     <div class="cwrap">
                         <div class="wbox">
-                            <p class="li">[:=lang.address.block || "区块":]: <b><a class="blk" target="_blank" href="/block/[:=contract.height:]">[:=contract.height:]</a></b></p>
+                            <p class="li">[:=lang.address.block || "区块":]: <b>[: if(contract.height){ :]<a class="blk" target="_blank" href="/block/[:=contract.height:]">[:=contract.height:]</a>[: } else { :]-[: } :]</b></p>
                             <p class="li">[:=lang.address.contract_nonce || "Nonce":]: <b>[:=contract.nonce || 0:]</b></p>
                             <p class="li">[:=lang.address.contract_code_size || "Code size":]: <b>[:=contract.code_size || 0:]</b> [:=lang.contract.bytes || "Bytes":]</p>
+                            [: if(contract.has_calls){ :]
+                            <p class="li">[:=lang.address.contract_calls || "Calls":]: <b>[:=toThousands(contract.calls):]</b></p>
+                            [: } :]
+                            [: if(contract.has_last_call){ :]
+                            <p class="li">[:=lang.address.contract_last_call || "Last call at block":]: <b><a class="blk" target="_blank" href="/block/[:=contract.last_call_height:]">[:=contract.last_call_height:]</a></b></p>
+                            [: } :]
                         </div>
                         <div class="wbox">
                             <p class="li">[:=lang.address.contract_deployer || "部署者":]: <b>[: if(contract_deployer){ :]<a class="dep" target="_blank" href="/address/[:=contract_deployer:]">[:=contract_deployer:]</a>[: } else { :]-[: } :]</b></p>
                             <p class="li gbox"><a class="golink" href="/contract/[:=address:]" target="_blank">[:=lang.address.contract_detail || "查看合约详情":] <i>→</i></a></p>
                         </div>
                     </div>
+                </div>
+            </div>
+        [: } else if(contract_sto_mode == 'ok' && contract_sto){ :]
+            <div class="pcard contract">
+                <h3 class="hdtt">▣ [:=lang.address.contract_title || "合约":]</h3>
+                <div class="content">
+                    <div class="cwrap">
+                        <div class="wbox">
+                            <p class="li">[:=lang.address.contract_address || "合约地址":]: <b class="addrstr">[:=address:]</b></p>
+                            <p class="li">[:=lang.address.contract_state || "链上状态":]: <b class="stateok">[:=lang.address.contract_state_present || "存在":]</b></p>
+                            <p class="li">[:=lang.address.contract_revision || "修订版本":]: <b>[:= contract_sto.revision !== '' ? contract_sto.revision : '-' :]</b></p>
+                            <p class="li">[:=lang.address.contract_state_size || "状态大小":]: <b>[:= contract_sto.raw_size !== '' ? toThousands(contract_sto.raw_size) + ' ' + (lang.contract.bytes || 'Bytes') : '-' :]</b></p>
+                            <p class="li">[:=lang.address.contract_edition_hash || "版本哈希":]: <b class="edhash">[:= contract_sto.edition_hash ? contract_sto.edition_hash : '-' :]</b></p>
+                        </div>
+                        <div class="wbox">
+                            <p class="li">[:=lang.address.contract_libraries || "依赖库":]: <b>[:=contract_sto.library_n:]</b></p>
+                            <p class="li">[:=lang.address.contract_inherits || "继承":]: <b>[:=contract_sto.inherit_n:]</b></p>
+                            <p class="li">[:=lang.address.contract_abstcalls || "抽象调用":]: <b>[:=contract_sto.abst_n:]</b></p>
+                            <p class="li">[:=lang.address.contract_userfuncs || "用户函数":]: <b>[:=contract_sto.user_n:]</b></p>
+                            <p class="li gbox"><a class="golink" href="/contract/[:=address:]" target="_blank">[:=lang.address.contract_detail || "查看合约详情":] <i>→</i></a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        [: } else if(contract_sto_mode == 'na'){ :]
+            <div class="pcard contract">
+                <h3 class="hdtt">▣ [:=lang.address.contract_title || "合约":]</h3>
+                <div class="content">
+                    <div class="stonote">[:=lang.address.contract_state_unavailable || "合约状态服务暂不可用":]</div>
+                    <div class="gbox"><a class="golink" href="/contract/[:=address:]" target="_blank">[:=lang.address.contract_detail || "查看合约详情":] <i>→</i></a></div>
+                </div>
+            </div>
+        [: } else if(contract_sto_mode == 'none'){ :]
+            <div class="pcard contract">
+                <h3 class="hdtt">▣ [:=lang.address.contract_title || "合约":]</h3>
+                <div class="content">
+                    <div class="stonote">[:=lang.address.contract_state_none || "该地址暂无链上合约状态":]</div>
                 </div>
             </div>
         [: } :]
@@ -82,15 +149,13 @@
                 <div class="content">
                     <div class="ckdms">
                         <label>[:=lang.address.check_diamonds_visual || "查看钻石可视化":]:</label>
-                        <input v-model="ckvdmnas" placeholder="HACD Names with comma separated, max 200" />
+                        <input v-model="ckvdmnas" :placeholder="dia_ph_txt" />
                         <button @click="chdmsvsl">[:=lang.address.check || "查看":]</button>
                     </div>
                     <p class="alldmdns" v-if="dmdns.length > 0">
                         <a class="dmn" v-for="(name, i) in dmdns" :key="i" target="_blank" :href="'/diamond/'+name">{{name}}</a>
                     </p>
-                    [: if(bls.diamonds && bls.diamonds.length > 200*6) { :]
-                        <p class="dmore">[:= (lang.address.dia_not_shown || "还有 {n} 枚未显示").replace("{n}", Math.floor(bls.diamonds.length/6) - 200) :]</p>
-                    [: } :]
+                    <a class="gbtn dmnall" v-if="dmdns_all.length > dmdns.length" @click="loadAllDmdns">[:=lang.address.dia_load_all || "Load all":] ({{dmdns_all.length}})</a>
                 </div>
             </div>
         [: } :]
@@ -105,7 +170,7 @@
                     <label><input @click="dotrstype" name="trstype" v-model='trstype' type="radio" value="in" /><i>[:=lang.address.in || "收款":]</i></label> 
                     <label><input @click="dotrstype" name="trstype" v-model='trstype' type="radio" value="out" /><i>[:=lang.address.out || "付款":]</i></label> 
                 </div>
-                <table class="datas" cellspacing="0" v-if="cointrs">
+                <table class="datas" cellspacing="0" v-if="cointrs && cointrs.length">
                     <tr>
                         <th><label>[:=lang.address.block || "区块":]</label> </th>
                         <th><label>[:=lang.address.from || "From":]</label></th>
@@ -116,10 +181,11 @@
                         <td><a class="block" target="_blank" :href="'/block/'+one[0]">{{one[0]}}</a></td>
                         <td><b v-html="one[1]"></b></td>
                         <td><b v-html="one[2]"></b></td>
-                        <td class="amt"><b :class="{amt: 1, hacd: one[3].indexOf('HACD')>-1, sat: one[3].indexOf('SAT')>-1}">{{one[3]}}</b></td>
+                        <td class="amt"><b :class="{amt: 1, hacd: one[3].indexOf('HACD')>-1, sat: one[3].indexOf('SAT')>-1}"><span v-html="one[3]"></span></b> <span v-html="one[5]"></span></td>
                     </tr>
                 </table>
-                <div class="ok" v-show="(!trsifmore)&&cointrs">- [:=lang.address.load_ok || "加载完毕":] -</div>
+                <div class="ok" v-if="cointrs && cointrs.length == 0">[:=lang.common.none || "None":]</div>
+                <div class="ok" v-show="(!trsifmore)&&cointrs&&cointrs.length">[:=lang.address.load_ok || "加载完毕":]</div>
                 <div class="more" v-show="trsifmore">
                     <button @click="domoretrs">[:=lang.address.show_more || "查看更多":]</button>
                 </div>
@@ -137,10 +203,10 @@
                         <p><label>[:=lang.address.id || "ID":]: </label> <a class="id" target="_blank" :href="'/'+geTarIdJumpUrl(one[3], one[4])">{{one[4]}}</a> </p>
                         <p><label>[:=lang.address.addr || "地址":]1: </label> <b v-html="one[1]"></b></p>
                         <p><label>[:=lang.address.addr || "地址":]2: </label> <b v-html="one[2]"></b></p>
-                        <p><label>[:=lang.address.cha_notes || "详情数据":]: </label> <span class="notes">{{one[5]}}</span></p>
+                        <p><label>[:=lang.address.cha_notes || "开启金额":]: </label> <span class="notes">{{one[5]}}</span></p>
                     </div>
                 </div>
-                <div class="ok" v-show="(!colifmore)&&optlogs">- [:=lang.address.load_ok || "加载完毕":] -</div>
+                <div class="ok" v-show="(!colifmore)&&optlogs">[:=lang.address.load_ok || "加载完毕":]</div>
                 <div class="more" v-show="colifmore">
                     <button @click="loadoptlogs">[:=lang.address.show_more || "查看更多":]</button>
                 </div>

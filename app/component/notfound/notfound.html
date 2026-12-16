@@ -3,7 +3,7 @@
 <div id="notfound" class="ppage" v-cloak>
     <div class="container">
         <p class="crumb">
-            <a href="/">[:=lang.common.index_page || "首页":]</a>
+            <a href="/">[:=lang.common.index_page || "Home":]</a>
             <i>/</i>
             <span>404</span>
         </p>
@@ -19,7 +19,10 @@
                     <button @click="clickSearch">[:=lang.header.search:]</button>
                 </div>
 
-                <a class="gbtn nfhome" href="/">[:=lang.notfound.back_home || "Back to home":]</a>
+                <div class="nfbtns">
+                    <a class="gbtn nfhome" href="/">[:=lang.notfound.back_home || "Back to home":]</a>
+                    <a class="gbtn nfhelp" href="/help#search">[:=lang.notfound.help_link || "Search guide":]</a>
+                </div>
             </div>
         </div>
     </div>

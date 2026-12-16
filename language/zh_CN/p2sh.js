@@ -8,6 +8,8 @@ module.exports = {
 
     list_title: "首次出现列表",
     col_addr: "P2SH 地址",
+    col_proof: "首次证明",
+    proof_none: "尚未出现证明交易",
     col_first: "首次出现时间",
 
     empty: "暂无 P2SH 地址记录",

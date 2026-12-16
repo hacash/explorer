@@ -23,6 +23,19 @@
         if(!(n > 0)) return '-'
         return formatDate(new Date(n * 1000), 'yyyy-MM-dd hh:mm')
     },
+    // first-proof link target: the indexer sends first_txid as "0x"-prefixed
+    // hex while the tx page (and the fullnode behind it) expects the bare
+    // hash; anything else (missing, wrong length, non-hex) is "no proof
+    // seen yet" and renders as the muted dash
+    proofTxid(one) {
+        let s = (one && one.first_txid ? one.first_txid + '' : '').replace(/^0[xX]/, '')
+        return /^[0-9a-fA-F]{64}$/.test(s) ? s : null
+    },
+    // compact display form of the proven txid: head + ellipsis + tail (the
+    // full hash lives in the link tooltip)
+    shortTxid(s) {
+        return s ? s.substr(0, 8) + '…' + s.substr(-6) : ''
+    },
     maxpage() {
         return Math.max(1, Math.ceil((this.total || 0) / this.limit))
     },

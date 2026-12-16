@@ -12,6 +12,7 @@ module.exports = {
     '/asset/:serial': 'VIEW:asset',
     '/contract/:address': 'VIEW:contract',
     '/p2sh': 'VIEW:p2sh',
+    '/help': 'VIEW:help',
     
 
 
@@ -24,6 +25,8 @@ module.exports = {
     '/api/asset': 'api/asset',
     '/api/contract': 'api/contract',
     '/api/contract/updates': 'api/contract/updates',
+    '/api/contract/sto': 'api/contract/sto',
+    '/api/contract/update': 'api/contract/update',
     '/api/p2sh/list': 'api/p2sh',
     '/api/ecosystem/stats': 'api/ecosystem/stats',
     '/api/hashrate/charts': 'api/hashrate/charts',

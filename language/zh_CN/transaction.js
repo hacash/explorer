@@ -1,10 +1,13 @@
 module.exports = {
 
-
-    ____: "",
-
     transaction: "交易",
 
+    // 折叠的结构化详情
+    act_details: "详情",
+    // message/blob 完整内容的显式截断尾注
+    act_more_bytes: "… 还有 {n} 字节",
+
+    // tex 单元格标签
     tex_pay_hac: "支付 HAC",
     tex_get_hac: "获得 HAC",
     tex_pay_sat: "支付 SAT",
@@ -13,9 +16,26 @@ module.exports = {
     tex_get_hacd: "获得 HACD",
     tex_pay_asset: "支付资产",
     tex_get_asset: "获得资产",
-    tex_asset: "资产",
-    tex_height: "高度",
+    tex_cond_hac_max: "HAC 余额 ≤",
+    tex_cond_hac_min: "HAC 余额 ≥",
+    tex_cond_hac_eq: "HAC 余额 =",
+    tex_cond_sat_max: "SAT 余额 ≤",
+    tex_cond_sat_min: "SAT 余额 ≥",
+    tex_cond_sat_eq: "SAT 余额 =",
+    tex_cond_diad_max: "实际 HACD ≤",
+    tex_cond_diad_min: "实际 HACD ≥",
+    tex_cond_diad_eq: "实际 HACD =",
+    tex_cond_asset_max: "资产余额 ≤",
+    tex_cond_asset_min: "资产余额 ≥",
+    tex_cond_asset_eq: "资产余额 =",
+    tex_height_max: "高度 ≤",
+    tex_height_min: "高度 ≥",
     tex_chain_id: "链ID",
+    tex_cond_diap_max: "预计 HACD ≤",
+    tex_cond_diap_min: "预计 HACD ≥",
+    tex_cond_diap_eq: "预计 HACD =",
+    tex_dir_to: "接收地址",
+    tex_dir_from: "来源地址",
 
     belong_block: "所属区块",
     block_height: "区块高度",
@@ -29,31 +49,34 @@ module.exports = {
     action_count: "操作数量",
     actions: "操作列表",
     trs_intro: "交易概要",
-    trs_type: "类型",
+    trs_summary: "概要",
+    trs_protocol_type: "（协议类型 {n}）",
+    trs_multi_action: "多操作（{n}）",
+    trs_more_actions: "另有 {n} 项",
     trs_hash: "哈希",
     trs_main_address: "主地址",
     trs_fee: "支付手续费",
-    trs_fee_miner_got: "矿工获得手续费",
+    trs_fee_miner_got: "矿工所得手续费",
 
-    act_hac_trs: "HAC转账",
-    act_amount: "金额",
+    act_hac_trs: "HAC 转账",
     act_payment_address: "支付",
     act_received_address: "收款",
+    act_amount: "金额",
 
     act_open_channel: "开启结算通道",
-    act_channel_id: "通道id",
+    act_channel_id: "通道 ID",
     act_addr: "地址",
     act_amt: "金额",
     act_close_channel: "关闭结算通道",
     act_mining_diamond: "挖出钻石",
     act_diamond_value: "字面值",
     act_diamond_reward_address: "奖励地址",
-    act_other: "其它种类",
+    act_other: "其它",
 
     act_transfer_diamond: "转移钻石",
     act_count: "数量",
-    act_diamond_from_address: "From 地址",
-    act_diamond_to_address: "To 地址",
+    act_diamond_from_address: "来源地址",
+    act_diamond_to_address: "接收地址",
 
     act_btcmove: "比特币转移",
     act_btcmove_trsno: "交易序号",
@@ -70,9 +93,6 @@ module.exports = {
     act_lockbls_create: "HAC 线性锁仓合约创建",
     act_lockbls_create_amount: "总锁入金额",
 
-    inscription_opt: "HACD 铭文操作",
-    inscription_opt_write: "铭刻",
-    inscription_opt_clean: "擦除",
 
     // ---- asset ----
     act_asset_trs: "资产转账",
@@ -82,21 +102,25 @@ module.exports = {
     act_asset_ticket: "标识符",
     act_asset_name: "名称",
     act_asset_supply: "发行量",
-    act_asset_decimal: "小数位",
+    act_asset_decimal: "精度",
     act_asset_issuer: "发行地址",
 
-    act_protocol_cost: "协议费用",
+    act_protocol_cost: "协议销毁",
 
     // ---- tex settlement ----
     act_tex_exec: "TEX 结算单元执行",
+    act_tex_repeat: "TEX 结算单元重复执行",
+    act_tex_times: "重复次数",
     act_tex_addr: "签名地址",
-    act_tex_cells: "结算内容",
     act_tex_signer: "签名公钥",
 
     // ---- ast ----
     act_ast_select: "AST 选择执行",
     act_ast_if: "AST 条件分支",
     act_ast_range: "执行数量",
+    act_ast_cond: "条件",
+    act_ast_brif: "如果分支",
+    act_ast_brelse: "否则分支",
 
     // ---- inscription ----
     act_insc_push: "HACD 铭刻",
@@ -120,16 +144,47 @@ module.exports = {
     act_contract_maincall: "合约主代码调用",
     act_contract_address: "合约地址",
     act_contract_nonce: "Nonce",
-    act_contract_inherits: "继承合约数",
-    act_contract_libraries: "库合约数",
     act_contract_revision: "新版本号",
     act_contract_codeconf: "代码配置",
     act_contract_codesize: "代码大小",
+    act_contract_codetype: "代码类型",
+    act_contract_argv: "构造参数",
+    act_contract_argv_size: "构造参数大小",
+    act_contract_marks: "标记",
+    act_contract_library: "库合约",
+    act_contract_inherit: "继承合约",
+    act_contract_library_add: "新增库合约",
+    act_contract_library_re: "替换库合约",
+    act_contract_inherit_add: "新增继承合约",
+    act_contract_inherit_re: "替换继承合约",
+    act_contract_funcs: "函数列表",
+
+    // ---- contract code decompile areas (client-side lazy wasm bridge) ----
+    act_code_title: "代码",
+    act_code_loading: "反编译中…",
+    act_code_bridge_loading: "加载反编译器中…",
+    act_code_loading_cache: "从本地缓存加载反编译器中…",
+    act_code_downloading: "加载反编译器中 {pct}% ({loaded} / {total})",
+    act_code_downloading_nopct: "加载反编译器中 ({loaded})",
+    act_code_initializing: "初始化反编译器中…",
+    act_code_more: "加载更多",
+    act_code_degrade: "反编译不可用，显示原始代码 hex",
+    act_code_load_failed: "反编译加载失败，显示原始代码 hex",
+    act_code_retry: "重试",
+    act_code_rv64: "RV64IM 代码：仅原始 hex（暂不支持反汇编）",
+    act_code_bytes: "{n} 字节",
+    act_func_abst: "钩子",
+    act_func_user: "函数",
+    act_func_calc: "计算",
+    act_func_ext: "外部",
 
     // ---- p2sh ----
     act_p2sh_prove: "P2SH 脚本证明",
     act_p2sh_locksize: "锁定脚本大小",
-    act_p2sh_merkels: "默克尔证明深度",
+    act_p2sh_adrlib: "库地址",
+    act_p2sh_argvkey: "见证数据",
+    act_p2sh_argvsize: "见证数据大小",
+    act_p2sh_merkel: "默克尔步",
 
     // ---- message / blob ----
     act_message: "交易消息",
@@ -137,6 +192,7 @@ module.exports = {
     act_blob: "数据块",
     act_blob_size: "数据大小",
     act_blob_preview: "数据预览",
+    act_blob_data: "数据（十六进制）",
 
     // ---- guards ----
     act_chain_allow: "允许的链 ID",
@@ -152,8 +208,6 @@ module.exports = {
     act_chanassert: "提交通道仲裁",
     act_chanassert_addr: "主张地址",
     act_chanassert_billno: "对账序号",
-
-    notfind: "对不起，找不到要查询的交易",
 
 
 

@@ -6,13 +6,13 @@ module.exports = {
 
     index_page: "首页",
 
-    confirm_tip: "注意：仅显示4个区块确认后和不低于0.0001个HAC的转账记录",
+    confirm_tip: "仅显示 4 个区块确认后、金额不低于 0.0001 HAC 的转账记录。",
 
     // unified error card (address / block / tx pages)
     notfind: "未找到查询对象",
-    notfind_desc: "对不起，找不到要查询的区块或交易，请检查输入是否正确",
+    notfind_desc: "找不到要查询的区块或交易，请检查输入后重试。",
     invalid_input: "地址格式不正确或不存在",
-    invalid_input_desc: "请检查地址是否输入正确，地址由字母和数字组成，区分大小写",
+    invalid_input_desc: "请检查地址是否输入正确。地址仅由字母和数字组成，区分大小写。",
     back_home: "返回首页",
 
     // empty placeholder (e.g. empty tx list on the block page)

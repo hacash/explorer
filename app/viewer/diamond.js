@@ -4,7 +4,6 @@ const fullnode = koappx.model('fullnode');
 
 const number = koappx.util('number');
 
-
 function escapeHtml(v) {
     return (v === undefined || v === null ? '' : v + '')
         .replace(/&/g, '&amp;')
@@ -39,7 +38,12 @@ exports.datas = async function(cnf, ctx)
     }else{
         qps.name = diaid
     }
-    let diaobj = await fullnode.query('diamond', qps);
+    // upstream unavailable (connection error / timeout / non-json) degrades
+    // to null so the page renders its not-found UI with HTTP 200, never a 500
+    let diaobj = await fullnode.query('diamond', qps).catch(e => {
+        console.log('[diamond] fullnode unavailable, not-found fallback:', e && e.message || e)
+        return null
+    });
     // console.log(diaobj)
     if(!diaobj || !diaobj.name) {
         diaobj = null // not find

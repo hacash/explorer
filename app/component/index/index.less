@@ -16,7 +16,7 @@ html, body{
     }
     .nvs {
         display: flex;
-        justify-content: space-between;
+        justify-content: center;
     }
 
 }
@@ -25,7 +25,7 @@ html, body{
     display: block;
     height: 100px;
     width: 100%;
-    border-top: 1px solid #88888844;
+    border-top: 1px solid var(--ln-weak, #88888844);
     // border-top: none;
     // background: #fff
     // background: #ffffff44;
@@ -41,7 +41,10 @@ div.pmore{
         color: var(--link, cadetblue);
         font-size: 14px;
         line-height: 14px;
-        height: 14px;
+        // no fixed height: under the global border-box a 14px height leaves
+        // negative room for the text once padding and border are subtracted
+        // (the label spilled past the button edges); line-height + padding
+        // size the chip instead
         padding: 8px 20px;
         border-radius: var(--card-radius, 4px);
         cursor: pointer;
@@ -97,7 +100,7 @@ div.pmore{
                     line-height: 14px;
                 }
                 th{
-                    background: #a0cdcd22;
+                    background: var(--th-bg, #a0cdcd22);
                     color: var(--txt-dim, #899);
                     font-weight: bold;
                 }
@@ -113,10 +116,10 @@ div.pmore{
                         color: var(--txt-dim, #899);
                     }
                     &.sienna{
-                      color: sienna;
+                      color: var(--warn, sienna);
                     }
                     &.dts a{
-                        color: darkseagreen;
+                        color: var(--link, darkseagreen);
                         cursor: pointer;
                     }
                     &.dts a:hover{
@@ -127,7 +130,7 @@ div.pmore{
         }
         .item{
             padding: 15px 0;
-            border-bottom: #899 1px dashed;
+            border-bottom: var(--ln, #899) 1px dashed;
             p{
                 display: inline-block;
                 vertical-align: middle;
@@ -177,14 +180,17 @@ div.pmore{
         flex-grow: 1;
     }
     .lg {
-        height: 64px;
+        // content-box: the badge was sized as a 64px glyph + padding + border
+        // (114px circle); the global border-box crushed the glyph to 14px
+        box-sizing: content-box;
+        height: 84px;
         padding: 20px;
         background: #ffffff2f;
         border-radius: 100px;
         // box-shadow: 4px 4px 2px #0000001f, 0 0 20px 0 #ffffff99 inset, 0 0 30px #00000066;
         filter: grayscale(1);
         transform: rotate(0deg);
-        margin-right: 60px;
+        margin-right: 40px;
         border: 5px solid #ffffff33;
         box-shadow: 0 0 50px #ffffff88;
     }
@@ -192,6 +198,18 @@ div.pmore{
         font-size: 32px;
         font-weight: 900;
         text-shadow: 0 0 30px #ffffffbb;
+    }
+    .herolnk {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #ffffffcc;
+        border-bottom: 1px dashed #ffffff66;
+        &:hover {
+            color: #ffffff;
+            border-bottom-style: solid;
+        }
     }
     .search {
         margin-top: 12px;
@@ -219,16 +237,19 @@ div.pmore{
             top: 2px;
             right: 2px;
             border-radius: 5px;
-            height: 38px;
-            line-height: 38px;
+            height: 36px;
+            line-height: 36px;
             padding: 0 20px;
-            background: #55afff;
+            // one search-submit style site-wide (same as the header submit)
+            background: var(--btn-pri-bg, #3468ae);
+            border: 1px solid var(--btn-pri-bg, #3468ae);
+            color: var(--btn-pri-tx, #ffffff);
             font-size: 16px;
             font-weight: 900;
-            background-image: linear-gradient(45deg, #f1aa40, #00b0ff);
         }
         button:hover {
             cursor: pointer;
+            background: var(--btn-pri-bg-hover, #2b5794);
             box-shadow: 1px 1px 2px 1px #00000099;
         }
         button:active {
@@ -270,29 +291,36 @@ div.pmore{
         padding: 5px;
         label {
             font-size: 14px;
-            color: #999;
+            color: var(--txt-sub, #999);
         }
         b {
-            font-size: 16px;
+            font-size: 14px;
         }
         .nn {
             font-weight: bold;
         }
     }
-    .b1 .nn { color: #009a00;}
-    .b2 .nn { color: #0ea1d2;}
-    .b3 .nn { color: indianred;}
+    // per-card accent: positive supply green / minted cyan / BTC red
+    .b1 .nn { color: var(--good, #009a00);}
+    .b2 .nn { color: var(--accent, #0ea1d2);}
+    .b3 .nn { color: var(--bad, indianred);}
     .gs {
         filter: grayscale(1);
         opacity: 0.7;
     }
 
     .li.time b {
-        color: #999 !important;
+        color: var(--txt-faint, #999) !important;
     }
 
+    // BTC bridge not launched yet: muted but readable placeholder row
     .li.no {
-        opacity: 0;
+        label, b {
+            color: var(--txt-faint, #999);
+        }
+        b {
+            font-weight: normal;
+        }
     }
 }
 
@@ -312,12 +340,13 @@ div.pmore{
             position: absolute;
             top: 20px;
             right: 10px;
-            color: #00000055;
+            color: var(--txt-dim, #00000055);
         }
         b {
             z-index: 2;
             position: relative;
             flex: 1;
+            min-width: 0;
             margin-left: 2px;
             height: @hh;
             background-image: linear-gradient(to top, #0000000f, #00000033);
@@ -330,18 +359,16 @@ div.pmore{
         b.h5 { height: @hh * 5; }
         b.h8 { height: @hh * 8; }
         b.ps {
-            // background: #76944c;
-            background-image: linear-gradient(to top, #45750833, #467508ff);
+            background-image: linear-gradient(to top, transparent, var(--good, #467508));
         }
         @keyframes curbl {
-            0% { box-shadow: 0 0 0px 0 green; }
-            30% { box-shadow: 0 0 10px 0 green; }
-            100% { box-shadow: 0 0 0px 0 green; }
+            0% { box-shadow: 0 0 0px 0 var(--good, green); }
+            30% { box-shadow: 0 0 10px 0 var(--good, green); }
+            100% { box-shadow: 0 0 0px 0 var(--good, green); }
         }
         b.cur {
-            background: green;
-            background-image: linear-gradient(to right, #16a316, green);
-            box-shadow: 0 0 10px 0 green;
+            background: var(--good, green);
+            box-shadow: 0 0 10px 0 var(--good, green);
             z-index: 2;
             animation: curbl 3s infinite;
         }
@@ -360,6 +387,9 @@ div.pmore{
                 left: 0;
                 bottom: 0px;
                 font-weight: bold;
+                // label sits on the opaque green fill: dark text on the light
+                // dark-theme green, white on the light-theme green
+                color: var(--bg-card-in, #fff);
                 // color: #666;
             }
         }
@@ -385,21 +415,20 @@ div.pmore{
             width: 100%;
             line-height: @hei;
             text-align: center;
-            color: #00000055;
+            color: var(--txt-dim, #00000055);
         }
         .bar {
             position: relative;
             width: 100%;
             height: @hei;
             border-radius: 3px;
-            border: 1px solid #0000001f;
-            background-image: linear-gradient(to right bottom, #ffffff1f, #0000001f);
+            border: 1px solid var(--ln-weak, #0000001f);
+            background-color: var(--bg-softer, transparent);
 
         }
         .sld {
             position: relative;
-            background-color: #76944c;
-            background-image: linear-gradient(to right, #76944c, green);
+            background-color: var(--good, #76944c);
             height: @hei - 2px;
             margin: 1px;
             border-radius: 3px;
@@ -409,7 +438,7 @@ div.pmore{
                 position: absolute;
                 top: 0;
                 right: 5px;
-                color: #fff;
+                color: var(--bg-card-in, #fff);
                 font-weight: bold;
             }
         }
@@ -422,7 +451,7 @@ div.pmore{
             p {
                 height: @hei;
                 line-height: @hei;
-                color: #76944c;
+                color: var(--good, #76944c);
                 font-weight: bold;
             }
         }
@@ -442,16 +471,17 @@ div.pmore{
             display: flex;
             justify-content: space-between;
             align-items: center;
+            // amounts sit on translucent green/red washes: theme main text
+            // passes on them in both themes (colored text did not in dark)
             b, p {
                 padding: 0 5px;
-                color: #0f5318;
+                color: var(--txt-main, #0f5318);
             }
             p {
                 font-weight: bold;
-                opacity: 0.7;
             }
             i {
-                color: #00000044;
+                color: var(--txt-dim, #00000044);
             }
             .oo {
                 position: absolute;
@@ -475,9 +505,6 @@ div.pmore{
             right: 0;
             background-image: linear-gradient(to left, #00000011, #b4070766);
             border-radius: 0 8px 8px 0;
-            b, p {
-                color: #892424;
-            }
         }
     }
 }
@@ -485,32 +512,37 @@ div.pmore{
 
 #ly2ch {
     // margin-top: 20px;
-    .wrap .con {
+    .container {
         padding-bottom: 0;
+    }
+    .wrap .con {
+        // padding-bottom: 0;
     }
     div.num {
         display: inline-block;
         width: 32%;
-        margin-bottom: 20px;
+        // the mobile block below restores 10px for the stacked layout; on
+        // desktop the single row left a 20px dead strip at the card bottom
+        margin-bottom: 0;
         h6 {
             font-size: 14px;
-            color: #aaa;
+            color: var(--txt-dim, #aaa);
         }
         b {
             font-size: 18px;
-            color: cornflowerblue;
+            color: var(--accent, cornflowerblue);
             &.green {
-                color: mediumseagreen;
+                color: var(--good, mediumseagreen);
             }
             &.red {
-                color: indianred;
+                color: var(--bad, indianred);
             }
             &.orange {
-                color: orange;
+                color: var(--warn, orange);
             }
             i {
                 margin-left: 5px;
-                color: lightsteelblue;
+                color: var(--txt-faint, lightsteelblue);
                 font-weight: bold;
             }
         }
@@ -543,7 +575,7 @@ div.pmore{
                 padding: 2px 5px;
                 padding-left: 15px;
                 b{
-                    color: goldenrod;
+                    color: var(--warn, goldenrod);
                     font-size: 16px;
                     font-weight: bold;
                 }
@@ -560,63 +592,49 @@ div.pmore{
         .notyet {
             text-align: center;
             padding: 16px 0;
-            color: #999;
+            color: var(--txt-faint, #999);
         }
         .con{
             table{
                 td{
                     border-bottom: none;
-                    border-top: 1px solid #00000011;
+                    border-top: 1px solid var(--ln-weak, #00000011);
                 }
                 td.i {
-                    color: gray;
+                    color: var(--txt-dim, gray);
                 }
                 td.diamond {
                     font-size: 16px;
                     font-weight: bold;
-                    color: cadetblue;
+                    color: var(--accent, cadetblue);
                     font-family: monospace;
                 }
                 td.addr a{
                     display: inline-block;
                     word-break: break-all;
-                    color: darkseagreen;
+                    color: var(--link, darkseagreen);
                     font-size: 12px;
                     line-height: 14px;
                 }
                 td.addr.f a{
                     display: inline-block;
-                    color: darkgrey;
+                    color: var(--txt-dim, darkgrey);
                 }
                 td.hx {
                     text-align: left;
                     display: inline-block;
                     word-break: break-all;
-                    width: 200px;
+                    // width: 200px;
                     font-size: 10px;
-                    color: darkgrey;
+                    color: var(--txt-dim, darkgrey);
                     line-height: 14px;
                     font-family: monospace;
                 }
                 td.fee {
-                    color: cadetblue;
+                    color: var(--accent, cadetblue);
                     font-weight: bold;
                     font-size: 13px;
 
-                }
-                td.stat {
-                    max-width: 70px;
-                    i.ok {
-                        color: forestgreen;
-                    }
-                    i.err {
-                        color: #fff;
-                        background-color: peru;
-                    }
-                    u{
-                        font-size: 12px;
-                        color: #666;
-                    }
                 }
             }
         }
@@ -636,7 +654,7 @@ div.pmore{
         .more {
             float: right;
             text-decoration: underline;
-            color: cornflowerblue;
+            color: var(--link, cornflowerblue);
         }
     }
     .diapic {
@@ -653,18 +671,18 @@ div.pmore{
         .name {
             font-size: 13px;
             font-weight: bold;
-            color: cadetblue;
+            color: var(--accent, cadetblue);
         }
         .num {
             font-size: 12px;
-            color: #999;
+            color: var(--txt-faint, #999);
         }
         &:hover{
             // background-color: #ffffff11;
             .name {
                 text-decoration: underline;
             }
-        } 
+        }
 
     }
     .viewdias {
@@ -700,13 +718,14 @@ div.pmore{
             top: 0;
             right: 0;
             border-radius: 0 4px 4px 0;
-            background-color: #8097b3;
+            background-color: var(--btn-pri-bg, #3468ae);
+            border: 1px solid var(--btn-pri-bg, #3468ae);
             font-size: 13px;
             font-weight: bold;
-            color: white;
+            color: var(--btn-pri-tx, #ffffff);
             cursor: pointer;
             &:hover{
-                background-color: #5079bb;
+                background-color: var(--btn-pri-bg-hover, #2b5794);
             }
         }
     }
@@ -728,7 +747,26 @@ div.pmore{
     td.sup {
         color: var(--txt-sub, #43515a);
     }
+    /* height and serial cells are links but carry no module colour of their
+       own, so they fell back to the browser-default blue; inherit the row
+       text (mbn keeps this off the contracts t2 address cell) */
+    td.t1.hei a,
+    td.t2.mbn a {
+        color: inherit;
+    }
+    /* full contract address in the Smart Contracts list (.fulladdr only
+     occurs there): the truncated form made different contracts visually
+     indistinguishable; the full 34-char value renders smaller so the row
+     keeps its height */
+    td.t2 a.fulladdr {
+        font-size: 12px;
+        font-family: monospace;
+        word-break: break-all;
+        line-height: 1.4;
+        color: inherit;
+    }
 }
+
 
 #poolct {
     .con {
@@ -804,30 +842,31 @@ div.pmore{
         .more {
             float: right;
             text-decoration: underline;
-            color: cornflowerblue;
+            color: var(--link, cornflowerblue);
         }
     }
     .con {
         // min-height: 500px;
         position: relative;
+        // horizontal scroll is only needed on narrow screens where the fork
+        // tree cannot shrink further (see the mobile block below); on desktop
+        // the fixed min-widths used to force a pointless scrollbar
         overflow-x: auto;
         padding: 0;
     }
     .box {
-        min-width: 932px;
-        padding: 14px 0 14px 14px;
+        padding: 10px 2px;
     }
     svg {
         z-index: 1;
         position: absolute;
         top: 0;
         left: 0;
-        min-width:960px;
         width: 100%;
         height: 100%;
         // background-color: #009a0033;
         line {
-            stroke: #999;
+            stroke: var(--txt-faint, #999);
             stroke-width: 8px;
         }
     }
@@ -849,7 +888,9 @@ div.pmore{
         animation: blkanim 2.4s infinite;
     }
     .blk {
-        margin: 13px;
+        // 12px keeps an 8-tile row (8*(90+2*12)+14 = 926) inside the ~935px
+        // card; at 13px such a row overflowed by 7px and forced a scrollbar
+        margin: 12px;
         width: 90px;
         height: 90px;
         background-color: var(--fork-blk, #eee);
@@ -876,6 +917,11 @@ div.pmore{
         border-radius: 0px;
     }
     .rect {
+        // content-box restores the original geometry: 90% content + 5%
+        // padding per side filled the tile exactly; under the global
+        // border-box the fill shrank to ~79% and left the green leaf
+        // background short of the tile edges
+        box-sizing: content-box;
         width: 90%;
         height: 90%;
         padding: 5%;
@@ -890,23 +936,31 @@ div.pmore{
             color: var(--txt-dim, #999);
         }
         p.b {
-            color: sienna;
+            color: var(--warn, sienna);
         }
     }
+    // tip (leaf) blocks: opaque theme green fill; text flips to the card
+    // surface color so it passes on the light green (dark theme) and the
+    // dark green (light theme) alike. The old per-height alpha ladder made
+    // the low-confirmation tiles near-transparent with unreadable text.
     .leaf .rect {
-        background-color: #009a00;
-        box-shadow: 2px 2px 2px #009a0077;
+        background-color: var(--good, #009a00);
         p {
-            color: #fff !important;
+            color: var(--bg-card-in, #fff) !important;
         }
-        &.h0 { background-color: #669b6611; }
-        &.h1 { background-color: #669b6633; }
-        &.h2 { background-color: #669b6655; }
-        &.h3 { background-color: #669b6677; }
-        &.h4 { background-color: #669b6699; }
-        &.h5 { background-color: #669b66bb; }
-        &.h6 { background-color: #669b66dd; }
-        &.h7 { background-color: #669b66ff; }
+    }
+}
+
+// narrow screens: restore the fixed tree width so the tile grid keeps its
+// layout and the card scrolls horizontally instead of crushing the tiles
+@media screen and (max-width: @mobile_width) {
+    #rctblks {
+        .box {
+            min-width: 932px;
+        }
+        svg {
+            min-width: 960px;
+        }
     }
 }
 
@@ -931,7 +985,7 @@ div.pmore{
     .refresh{
         display: block;
         float: right;
-        color: dodgerblue;
+        color: var(--link, dodgerblue);
         &:hover{
             text-decoration: underline;
             cursor: pointer;
@@ -940,7 +994,7 @@ div.pmore{
     .con{
         table{
             td{
-                border-bottom: 1px solid #00000011;
+                border-bottom: 1px solid var(--ln-weak, #00000011);
             }
         }
     }
@@ -950,28 +1004,29 @@ div.pmore{
     td.t1, td.t2 {
         text-align: left;
     }
-    tr .t0 a{ 
-        color: steelblue;
+    // address/height links share the theme link color (tan/steelblue failed
+    // hard on white and the address cells are links, not decorations)
+    tr .t0 a{
+        color: var(--link, steelblue);
     }
-    tr .t1 a{ color: tan; }
-    tr .t2 a{ color: darkseagreen; }
+    tr .t1 a{ color: var(--link, tan); }
+    tr .t2 a{ color: var(--link, darkseagreen); }
+    // per-coin amount accent: HAC accent teal, HACD link blue, SAT gold
     tr .t3 b{
         display: block;
         float: right;
         padding: 0px 3px;
         border-radius: 4px;
-        // background: #fff; 
-        // border: 1px cadetblue solid;
-        color: cadetblue; 
+        color: var(--accent, cadetblue);
         font-weight: bold;
         &.hacd {
-            color: #55afff;
+            color: var(--link, #55afff);
         }
         &.sat {
-            color: #afa95d;
+            color: var(--warn, #afa95d);
         }
     }
-    tr .t4{ color: #999; }
+    tr .t4{ color: var(--txt-faint, #999); }
     td.amtw {
         position: relative;
         b {
@@ -986,7 +1041,7 @@ div.pmore{
             width: 0%;
             max-width: 100% !important;
             height: 100%;
-            background-color: #00000011;
+            background-color: var(--bg-softer, #00000011);
         }
     }
 }
@@ -1004,24 +1059,24 @@ div.pmore{
     }
     tr {
         .t0 a {
-            color: steelblue;
+            color: var(--link, steelblue);
         }
-        .t1 b{ 
+        .t1 b{
             display: inline-block;
-            color: darkslategrey;
+            color: var(--txt-main, darkslategrey);
             width: 55px;
             font-size: 12px;
             line-height: 12px;
             word-break: break-word;
             &.open {
-                color: mediumseagreen;
+                color: var(--good, mediumseagreen);
             }
             &.close {
-                color: darkgoldenrod;
+                color: var(--warn, darkgoldenrod);
             }
         }
         .t2 a{
-            color: darkseagreen;
+            color: var(--link, darkseagreen);
             font-size: 12px;
             line-height: 12px;
             width: 120px;
@@ -1034,7 +1089,7 @@ div.pmore{
             display: inline-block;
             word-break: break-word;
             font-size: 12px;
-            color: slategray;
+            color: var(--txt-dim, slategray);
             width: 260px;
             &:hover{
                 text-decoration: underline;
@@ -1044,7 +1099,7 @@ div.pmore{
             max-width: 200px;
         }
         .t6 {
-            color: #999;
+            color: var(--txt-faint, #999);
         }
     }
 
@@ -1055,6 +1110,11 @@ div.pmore{
 
 
 #ranking {
+    .notyet {
+        text-align: center;
+        padding: 16px 0;
+        color: var(--txt-faint, #999);
+    }
     .dtshow {
         overflow-x: auto;
         .box {
@@ -1067,14 +1127,14 @@ div.pmore{
             // max-width: 500px !important;
             margin: auto;
             border-collapse:  collapse !important;
-            border: 1px solid #3299bb80 !important; 
+            border: 1px solid var(--ln, #3299bb80) !important;
             tr:nth-child(even) {
-                background-color: #a0cdcd22;
+                background-color: var(--th-bg, #a0cdcd22);
             }
             td {
-                border: 1px solid #3299bb80 !important;
+                border: 1px solid var(--ln, #3299bb80) !important;
                 padding: 5px 10px;
-                color: #333;
+                color: var(--txt-main, #333);
                 font-size: 14px;
                 text-align: center;
             }
@@ -1083,17 +1143,17 @@ div.pmore{
             }
             td.ct {
                 text-align: center;
-                color: #999;
+                color: var(--txt-faint, #999);
             }
             td.hei {
-                color: #aaa;
+                color: var(--txt-dim, #aaa);
 
             }
             tr.hd {
-                background-color: #66c2e044;
+                background-color: var(--th-bg, #66c2e044);
                 td {
                     text-align: center;
-                    color: #33788f;
+                    color: var(--accent, #33788f);
                     font-weight: bold;
                     padding: 10px;
 
@@ -1106,16 +1166,16 @@ div.pmore{
                 }
                 div {
                     position: relative;
-                    border-top: 1px dashed #3299bb80;
+                    border-top: 1px dashed var(--ln-weak, #3299bb80);
                     padding: 5px;
                     margin: 0 5px;
                     min-width: 120px;
                     text-align: right;
                     b {
-                        color: darkgoldenrod;
+                        color: var(--warn, darkgoldenrod);
                     }
                     i {
-                        color: #aaa;
+                        color: var(--txt-dim, #aaa);
                     }
                 }
                 div:first-child {
@@ -1127,7 +1187,7 @@ div.pmore{
                     left: 5px;
                     top: 9px;
                     font-size: 10px;
-                    color: #aaa;
+                    color: var(--txt-dim, #aaa);
                 }
             }
             tr:hover {
@@ -1140,17 +1200,17 @@ div.pmore{
     .rktable {
         margin-top: 20px;
         a.addr {
-            color: darkseagreen;
+            color: var(--link, darkseagreen);
             cursor: pointer;
             &:hover {
                 text-decoration: underline;
             }
         }
         td.n {
-            color: #899;
+            color: var(--txt-dim, #899);
         }
         td.pc {
-            color: peru;
+            color: var(--warn, peru);
         }
         td.adr {
             text-align: left;
@@ -1159,9 +1219,13 @@ div.pmore{
             text-align: right;
         }
         i.unit {
-            color: #999;
+            color: var(--txt-faint, #999);
         }
     }
+    // coin filter tabs: ghost buttons on the card surface, per-coin accent
+    // (HAC green / HACD blue / BTC gold); active state flips to an opaque
+    // accent fill with the card surface color as text (white fails on the
+    // light dark-theme accents)
     button.tab{
         line-height: 32px;
         height: 32px;
@@ -1172,8 +1236,8 @@ div.pmore{
         font-weight: normal;
         cursor: pointer;
         opacity: 0.8;
-        background-color: #ffffff33;
-        border: 1px #fff solid;
+        background-color: var(--bg-soft, #ffffff33);
+        border: 1px solid var(--ln, #fff);
         &:hover{
             opacity: 1;
             text-decoration: underline;
@@ -1182,30 +1246,30 @@ div.pmore{
             opacity: 1;
         }
         &.t1 {
-            border-color: mediumseagreen;
-            color: mediumseagreen;
+            border-color: var(--good, mediumseagreen);
+            color: var(--good, mediumseagreen);
         }
         &.t2 {
-            border-color: dodgerblue;
-            color: dodgerblue;
+            border-color: var(--link, dodgerblue);
+            color: var(--link, dodgerblue);
         }
         &.t3 {
-            border-color: goldenrod;
-            color: goldenrod;
+            border-color: var(--warn, goldenrod);
+            color: var(--warn, goldenrod);
         }
         &.t1.active {
-            background-color: mediumseagreen;
-            color: #fff;
+            background-color: var(--good, mediumseagreen);
+            color: var(--bg-card-in, #fff);
             font-weight: bold;
         }
         &.t2.active {
-            background-color: dodgerblue;
-            color: #fff;
+            background-color: var(--link, dodgerblue);
+            color: var(--bg-card-in, #fff);
             font-weight: bold;
         }
         &.t3.active {
-            background-color: goldenrod;
-            color: #fff;
+            background-color: var(--warn, goldenrod);
+            color: var(--bg-card-in, #fff);
             font-weight: bold;
         }
     }
@@ -1245,7 +1309,7 @@ div.pmore{
             h1{
                 display: block;
                 padding-top: 40px;
-                color: #566;
+                color: var(--txt-main, #566);
             }
             .con{
                 padding: 0;
@@ -1257,7 +1321,7 @@ div.pmore{
                     tr.row{
                         padding-top: 1px;
                         height: 60px;
-                        border-top: #ddd dotted 1px;
+                        border-top: var(--ln-weak, #ddd) dotted 1px;
                     }
                     th{
                         // opacity: 0;
@@ -1326,25 +1390,25 @@ div.pmore{
             top: 18px;
             height: 22px;
         }
-        .li.no {
-            display: none;
-        }
     }
-    
+
+    // reward chart: fluid flex row instead of the fixed 1000px scroll box
+    // (bars share the width proportionally; the tiny per-bar value labels
+    // cannot fit at phone widths, so they hide and the svg caption stays)
     #blkrwd {
         .rwdper {
             .sld {
                 p {
                     right: -40px;
-                    color: green;
+                    color: var(--good, green);
                 }
             }
         }
-        .cbwrap {
-            overflow-x: scroll;
-        }
         .cblist {
-            width: 1000px;
+            width: 100%;
+            i {
+                display: none;
+            }
         }
         .con {
             padding: 20px 5px;
@@ -1412,11 +1476,11 @@ div.pmore{
                         text-overflow: ellipsis;
                     }
                     td.fee {
-                        color: rosybrown;
+                        color: var(--txt-dim, rosybrown);
                         font-weight: normal;
                     }
                     td.i {
-                        color: #888;
+                        color: var(--txt-dim, #888);
                     }
                     .t1{ top: 10px; left: 5px; }
                     .t2{ top: 10px; left: 30px; }
@@ -1529,6 +1593,7 @@ div.pmore{
                     .t7{ top: 30px; left: 80px; }
                     .t6{ top: 30px; left: 160px; display: none !important; }
                     .t8{ top: 30px; left: auto; right: 0px; }
+                    .t0{ color: var(--txt-dim, lightsteelblue); }
                 }
             }
         }
@@ -1545,7 +1610,7 @@ div.pmore{
                     }
                     .t1{ top: 10px; left: 10px; }
                     .t2{ top: 26px; left: 10px; }
-                    .t0{ top: 46px; left: auto; right: 10px; color: lightsteelblue; }
+                    .t0{ top: 46px; left: auto; right: 10px; color: var(--txt-dim, lightsteelblue); }
                     .t3{ top: 46px; left: 10px; position: absolute !important; .per {display: none !important;} }
                     .t4{ top: 46px; left: auto; right: 15px; }
                 }
@@ -1635,6 +1700,9 @@ div.pmore{
         display: flex;
         justify-content: space-between;
         align-items: stretch;
+        // the 5 cards wrap 3 + 2: without an explicit row gap the second
+        // row (On-chain Activity / Protocol burn) touched the first
+        row-gap: 25px;
     }
     .box {
         width: 31.6%;
@@ -1669,7 +1737,7 @@ div.pmore{
             }
         }
         b {
-            font-size: 16px;
+            font-size: 14px;
             color: var(--txt-main, #233);
             white-space: nowrap;
         }
@@ -1700,7 +1768,10 @@ div.pmore{
     }
     .b1 .nn { color: var(--good, #009a00); }
     .b2 .nn { color: var(--accent, #0ea1d2); }
-    .b3 .nn { color: var(--bad, indianred); }
+    /* P2SH total is a count, not a loss: accent teal instead of var(--bad);
+       the former fixed olive hue (#b2ce4b) failed 4.5:1 on the light card
+       and no theme-independent single color can pass both themes */
+    .b3 .nn { color: var(--accent, #b2ce4b); }
 }
 
 // narrow screens: stack the three cards full-width (kept after the desktop
@@ -1727,8 +1798,6 @@ div.pmore{
                 min-height: 0;
             }
         }
-        // the shared .mtable.mbfix mobile rule hardcodes a dark-unfriendly
-        // title color; keep ours on the theme variables instead
         .wrap h1 {
             padding-top: 20px;
             color: var(--txt-main, #233);
@@ -1741,3 +1810,67 @@ div.pmore{
     }
 }
 
+
+
+/////////////////////////////////////////////////////////////
+// PH1: band extension — activity (b4) and protocol burn (b5)
+// boxes join #ecostats as a second row (3 + 2 cards on desktop);
+// colors stay on theme tokens, appended last so the overrides win
+/////////////////////////////////////////////////////////////
+
+// muted 1-HAC notes: inherit the surrounding size, drop the bold of the
+// b parent they sit in (coin3 subsidy line, tsfs amounts)
+#ecostats .hnote, #coin3 .hnote, #tsfs .hnote {
+    font-weight: normal;
+}
+
+#ecostats {
+    .b4 .nn { color: var(--warn, #a8762a); }
+    // burn is a genuine loss: the red tone fits here (unlike the b3 P2SH
+    // count which deliberately avoids var(--bad))
+    .b5 .nn { color: var(--bad, #b05252); }
+    .b5 .li b {
+        // values inherit the shared 16px so row heights match the sibling
+        // cards (a 13px override made every burn row 32px vs their 36px)
+        .unit {
+            margin-left: 4px;
+            font-size: 10px;
+            font-style: normal;
+            color: var(--txt-faint, #aaa);
+        }
+    }
+    // diamond-bid sub-item: visually nested under the legacy fee line it is
+    // included in (buildBurn excludes it from the total)
+    .b5 .li.sub {
+        padding-left: 16px;
+        label {
+            color: var(--txt-faint, #aaa);
+        }
+        .subnote {
+            font-size: 11px;
+            font-style: normal;
+            font-weight: normal;
+            color: var(--txt-faint, #aaa);
+        }
+    }
+}
+
+// desktop-only: the two new cards run wider (3 + 2 rows instead of 3 + 3);
+// mobile keeps stacking full-width via the block above
+@media screen and (min-width: (@mobile_width + 1)) {
+    #ecostats {
+        // five boxes overflow one row by design: wrap 3 + 2; row-2 cards span
+        // 48.7% so the leftover gap (100 - 2*48.7 = 2.6%) matches row 1's
+        // space-between gap ((100 - 3*31.6)/2 = 2.6%) instead of widening
+        .flex {
+            flex-wrap: wrap;
+        }
+        .box.b4, .box.b5 {
+            width: 48.7%;
+        }
+        // a lone surviving box (hascan or fullnode degraded) uses the row
+        .box:first-child:last-child {
+            width: 100%;
+        }
+    }
+}

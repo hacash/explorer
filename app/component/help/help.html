@@ -1,0 +1,149 @@
+[:
+    var help = (lang && lang.help) || {};
+    var pages = help.pages || [];
+    var searchRows = help.search_rows || [];
+    var amountMarkers = help.amount_markers || [];
+    var txItems = help.tx_items || [];
+    var contractItems = help.contract_items || [];
+    var glossary = help.glossary || [];
+:]
+
+<div id="help" class="ppage">
+    <div class="container">
+        <p class="crumb">
+            <a href="/">[:=lang.common.index_page || "Home":]</a>
+            <i>/</i>
+            <span>[:=help.crumb || "Guide":]</span>
+        </p>
+
+        <div class="pcard hero">
+            <div class="content">
+                <h2 class="htitle">[:=help.hero_title || "":]</h2>
+                <p class="hlead">[:=help.hero_lead || "":]</p>
+                <nav class="hjump" aria-label="[:=help.crumb || "Guide":]">
+                    <a href="#overview">[:=help.jump_overview || "":]</a>
+                    <a href="#search">[:=help.jump_search || "":]</a>
+                    <a href="#amounts">[:=help.jump_amounts || "":]</a>
+                    <a href="#tx">[:=help.jump_tx || "":]</a>
+                    <a href="#contracts">[:=help.jump_contracts || "":]</a>
+                    <a href="#glossary">[:=help.jump_glossary || "":]</a>
+                </nav>
+            </div>
+        </div>
+
+        <section class="pcard" id="overview">
+            <h3 class="hdtt">[:=help.sec_overview || "":]</h3>
+            <div class="content">
+                <p class="hpara">[:=help.overview_p1 || "":]</p>
+                <p class="hpara">[:=help.overview_p2 || "":]</p>
+                <div class="hgrid">
+                    [: for(var pi = 0; pi < pages.length; pi++){ var pg = pages[pi]; :]
+                    <a class="hcard" href="[:=pg.href:]">
+                        <b class="hcard-tt">[:=pg.name:]</b>
+                        <span class="hcard-desc">[:=pg.desc:]</span>
+                        <span class="hcard-lnk">[:=help.link_open || "":] &rarr;</span>
+                    </a>
+                    [: } :]
+                </div>
+            </div>
+        </section>
+
+        <section class="pcard" id="search">
+            <h3 class="hdtt">[:=help.sec_search || "":]</h3>
+            <div class="content">
+                <p class="hpara">[:=help.search_lead || "":]</p>
+                <div class="tablewrap">
+                    <table class="syntab" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>[:=help.col_target || "":]</th>
+                                <th>[:=help.col_example || "":]</th>
+                                <th>[:=help.col_result || "":]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            [: for(var ri = 0; ri < searchRows.length; ri++){ var row = searchRows[ri]; :]
+                            <tr>
+                                <td class="st" data-label="[:=help.col_target || '':]"><b>[:=row.target:]</b></td>
+                                <td class="se" data-label="[:=help.col_example || '':]"><code>[:=row.example:]</code></td>
+                                <td class="sr" data-label="[:=help.col_result || '':]"><code>[:=row.result:]</code><span class="snote">[:=row.note:]</span></td>
+                            </tr>
+                            [: } :]
+                        </tbody>
+                    </table>
+                </div>
+                <p class="htip">[:=help.search_tip || "":]</p>
+            </div>
+        </section>
+
+        <section class="pcard" id="amounts">
+            <h3 class="hdtt">[:=help.sec_amounts || "":]</h3>
+            <div class="content">
+                <p class="hpara">[:=help.amounts_lead || "":]</p>
+                <div class="amtgrid">
+                    <div class="amtbox">
+                        <span class="amtlbl">[:=help.amount_combo_label || "":]</span>
+                        <code class="amtbig">[:=help.amount_combo_example || "":]</code>
+                        <p>[:=help.amount_combo_desc || "":]</p>
+                    </div>
+                    <div class="amtbox">
+                        <span class="amtlbl">[:=help.amount_decimal_label || "":]</span>
+                        <code class="amtbig">[:=help.amount_decimal_example || "":]</code>
+                        <p>[:=help.amount_decimal_desc || "":]</p>
+                    </div>
+                </div>
+                <h4 class="hsub">[:=help.amount_markers_label || "":]</h4>
+                <ul class="hlist">
+                    [: for(var mi = 0; mi < amountMarkers.length; mi++){ :]
+                    <li>[:=amountMarkers[mi]:]</li>
+                    [: } :]
+                </ul>
+                <p class="htip">[:=help.amount_note || "":]</p>
+            </div>
+        </section>
+
+        <section class="pcard" id="tx">
+            <h3 class="hdtt">[:=help.sec_tx || "":]</h3>
+            <div class="content">
+                <p class="hpara">[:=help.tx_lead || "":]</p>
+                <div class="itemlist">
+                    [: for(var ti = 0; ti < txItems.length; ti++){ var tx = txItems[ti]; :]
+                    <div class="itemcard">
+                        <b>[:=tx.title:]</b>
+                        <p>[:=tx.desc:]</p>
+                    </div>
+                    [: } :]
+                </div>
+            </div>
+        </section>
+
+        <section class="pcard" id="contracts">
+            <h3 class="hdtt">[:=help.sec_contracts || "":]</h3>
+            <div class="content">
+                <p class="hpara">[:=help.contracts_lead || "":]</p>
+                <div class="itemlist">
+                    [: for(var ci = 0; ci < contractItems.length; ci++){ var ct = contractItems[ci]; :]
+                    <div class="itemcard">
+                        <b>[:=ct.title:]</b>
+                        <p>[:=ct.desc:]</p>
+                    </div>
+                    [: } :]
+                </div>
+            </div>
+        </section>
+
+        <section class="pcard" id="glossary">
+            <h3 class="hdtt">[:=help.sec_glossary || "":]</h3>
+            <div class="content">
+                <div class="glosgrid">
+                    [: for(var gi = 0; gi < glossary.length; gi++){ var gl = glossary[gi]; :]
+                    <div class="gloscard">
+                        <b>[:=gl.term:]</b>
+                        <p>[:=gl.def:]</p>
+                    </div>
+                    [: } :]
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

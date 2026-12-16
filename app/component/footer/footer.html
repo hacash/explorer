@@ -2,6 +2,13 @@
 
 <div id="footer" v-cloak>
 
+    <p class="flinks">
+        [: for(var ni = 0; ni < nav_hrefs.length; ni++){ :]
+        [:if(ni>0){:]<span class="sep">·</span>[:}:]
+        <a href="[:=nav_hrefs[ni]:]">[:=(lang.header.navs && lang.header.navs[ni]) || nav_fallback[ni]:]</a>
+        [: } :]
+    </p>
+
     <p class="cprt">© Copyright Hacash.org 2019 ~ 2025. All Rights Reserved.</p>    
 
     <div class="lang">

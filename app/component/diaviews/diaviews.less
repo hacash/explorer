@@ -1,6 +1,12 @@
 
 .dvhipck {
     padding-top: 40px;
+    // gold browsertip panel (themed by header.less): --link on that fill
+    // misses 4.5 — use main text
+    .browsertip a {
+        color: var(--txt-main);
+        text-decoration: underline;
+    }
 }
 
 .pagewrap {
@@ -8,6 +14,15 @@
     margin: auto;
     width: 100%;
     max-width: 1012px;
+}
+
+.namesline {
+    word-break: break-all;
+    line-height: 20px;
+    display: block;
+    float: none;
+    padding: 20px;
+    color: var(--txt-dim);
 }
 
 .topnav{
@@ -19,7 +34,7 @@
             display: inline-block;
             line-height: 34px;
             height: 34px;
-            color: #666;
+            color: var(--txt-dim);
         }
     }
     .move {
@@ -32,34 +47,45 @@
             padding: 0 12px;
             line-height: 30px;
             height: 30px;
-            border: 1px cadetblue solid;
-            color: cadetblue;
+            border: 1px var(--link) solid;
+            color: var(--link);
         }
         a:hover{
-            background-color: cadetblue;
-            color: #fff;
+            background-color: var(--bg-hover);
+            color: var(--txt-main);
             cursor: pointer;
         }
     }
 }
 
 .list{
+    // rendered diamond grid: flex wrap keeps even gaps at any width
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 10px;
     text-align: center;
 }
 
 .diaitem {
     border: 1px solid transparent;
-    display: inline-block;
+    display: block;
     margin: 0px;
     .svg {
+        svg {
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
         svg.dvhip8 {
             width: 180px;
-            height: 180px;
+            height: auto;
         }
         svg.dvhip9 {
             margin: 10px;
             width: 180px;
-            height: 180px;
+            height: auto;
         }
     }
     .info {
@@ -67,19 +93,19 @@
         b {
             font-size: 13px;
             font-weight: bold;
-            color: cadetblue;
+            color: var(--accent);
         }
         span {
             margin-left: 12px;
             font-size: 13px;
-            color: #999;
+            color: var(--txt-faint);
         }
     }
 }
 
 
 .diaitem:hover {
-    border-color: #ffffff22;
+    border-color: var(--ln);
     cursor: pointer;
 }
 
@@ -87,7 +113,9 @@
     margin-top: 40px;
     padding-top: 40px;
     text-align: center;
-    border-top: 1px #bbb solid;
+    border-top: 1px var(--ln-weak) solid;
+    // the 16 swatch gradients are HACD palette data, kept as-is; white
+    // text over them is swatch labeling (shadowed), not running text
     .item {
         display: inline-block;
         width: 58px;
@@ -97,7 +125,7 @@
         line-height: 33px;
         font-size: 16px;
         text-shadow: 0 0 2px #00000066;
-        border: #F5E1DA 2px solid;
+        border: var(--ln-weak) 2px solid;
         margin-top: 4px;
     }
     .i0 { background-image: linear-gradient(to right, #041B2D, #004E9A); }

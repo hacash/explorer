@@ -7,10 +7,10 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <link rel="shortcut icon" href="/favicon.ico">
 
-    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
-    <title>[:=(this.title ? (this.title+' - ') : '') + 'Hacash Blockchain Explorer':]</title>
+    <title>[:=(this.title ? (this.title+' - ') : '') + (lang.main.pttl || 'Hacash Blockchain Explorer'):]</title>
 
     <!-- twitter share link -->
     [: if(this.twitter){ :]
@@ -22,21 +22,27 @@
 
     <link rel="stylesheet" href="/jscss/[:=this.page.name:].css?v=[:=this.page.version:]">
 
-    [: if(this.theme && this.theme=='2'){ :]
+    <!-- dark is the default theme: dark unless the visitor explicitly chose
+         the light theme (cookie or ?theme=1); koappx leaves ctx.theme
+         undefined when neither is present -->
+    [: if(this.theme != '1'){ :]
         <link rel="stylesheet" href="/jslib/theme.black.css?v=[:=this.page.version:]">
     [: } :]
     
     
+    <!-- Vue and axios are served from local /vendor/ (no third-party CDN
+         dependency: the explorer must fully render when unpkg is unreachable).
+         Query strings bust caches when a vendored file is updated. -->
     [: if(this.config && this.config.debug){ :]
-    <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.js"></script><!--for debug-->
+    <script src="/vendor/vue.global.3.4.38.js?v=3.4.38"></script><!--for debug-->
     [: }else{ :]
-    <script src="https://unpkg.com/vue@3.4.38/dist/vue.global.prod.js"></script>
+    <script src="/vendor/vue.global.prod.3.4.38.js?v=3.4.38"></script>
     [: } :]
 
-    <script src="https://unpkg.com/axios@1.7.4/dist/axios.min.js"></script>
+    <script src="/vendor/axios.min.1.7.4.js?v=1.7.4"></script>
 
 </head>
-<body class="[:if(this.theme=='2'){:] dark[:}:]"> 
+<body class="[:if(this.theme != '1'){:] dark[:}:]">
 
 
 

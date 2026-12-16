@@ -5,18 +5,16 @@ module.exports = {
 
     stat: "状态",
     stat_openning: "开启中",
-    stat_closed: "已关闭",
-    stat_openning: "开启中",
     stat_challenge: "挑战期",
     stat_closed: "已关闭",
     stat_finalclosed: "最终仲裁关闭",
 
     left_addr: "左地址",
-    left_amt: "左金额HAC",
-    left_sat: "左比特币SAT",
+    left_amt: "左金额",
+    left_sat: "左方 SAT",
     right_addr: "右地址",
-    right_amt: "右金额HAC",
-    right_sat: "右比特币SAT",
+    right_amt: "右金额",
+    right_sat: "右方 SAT",
     open_hei: "开启高度",
     reuse_version: "重用版本号",
     lock_block: "仲裁锁定区块数",
@@ -27,10 +25,8 @@ module.exports = {
     assert_amount: "主张金额",
     assert_satoshi: "主张SAT",
     distribution: "关闭时分配",
-    
-    
 
-    notfind: "对不起，结算通道暂不存在",
+    notfind: "未找到该结算通道",
 
 
 }

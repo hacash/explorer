@@ -5,7 +5,7 @@
     // overwrite — same pattern as the header/contract/address globals)
     var lang = window.lang || {};
     lang.block = lang.block || {};
-    lang.block.jump_invalid = '[:=lang.block.jump_invalid || "Please enter a block height or a 64-character block hash":]';
+    lang.block.jump_invalid = '[:=lang.block.jump_invalid || "Enter a block height or a 64-character block hash":]';
 
 </script>
 
@@ -31,18 +31,18 @@
                     <i class="time">（{{formatDate(new Date([:=block_intro.timestamp:]*1000), 'yyyy-MM-dd hh:mm:ss')}}）</i>
                     </b>
                 </p>
-                <p class="row"><label>[:=lang.block.rwdmsg || "Coinbase消息":]: </label>[:if(block_intro.message){:]<b style="color: sienna;">[:=block_intro.message:]</b>[:}else{:]<b style="color: gray;">[:=lang.block.msg_unknown || "unknown":]</b>[:}:]</p>
-                <p class="row"><label>[:=lang.block.reward || "区块奖励":]: </label><b>ㄜ[:=block_intro.reward:]</b></p>
+                <p class="row"><label>[:=lang.block.rwdmsg || "Coinbase消息":]: </label>[:if(block_intro.message){:]<b class="cmsg">[:=block_intro.message:]</b>[:}else{:]<b class="cmsg empty">[:=lang.block.msg_unknown || "Unknown":]</b>[:}:]</p>
+                <p class="row"><label>[:=lang.block.reward || "区块奖励":]: </label><b>[:=reward_combo||'':]</b></p>
                 <p class="row"><label>[:=lang.block.rwdaddr || "奖励地址":]: </label><a class="addr" target="_blank" href="/address/[:=block_intro.miner:]">[:=block_intro.miner:]</a></p>
                 <p class="row"><label>[:=lang.block.txcount || "交易数量":]: </label><b>[:=block_intro.transaction:]</b></p>
             </div>
             [: if(nav_prev !== null || nav_next !== null){ :]
             <div class="bnav">
                 [: if(nav_prev !== null){:]
-                <a class="nbtn prev" href="/block/[:=nav_prev:]">← [:=lang.block.prev_height || "Height -1":]</a>
+                <a class="nbtn prev" href="/block/[:=nav_prev:]">← [:=lang.block.prev_height || "Prev block":]</a>
                 [:}:]
                 [: if(nav_next !== null){:]
-                <a class="nbtn next" href="/block/[:=nav_next:]">[:=lang.block.next_height || "Height +1":] →</a>
+                <a class="nbtn next" href="/block/[:=nav_next:]">[:=lang.block.next_height || "Next block":] →</a>
                 [:}:]
             </div>
             [:}:]
@@ -61,14 +61,14 @@
         [:}:]
         <div class="pcard trslist">
             <h3 class="hdtt">⇆ [:=lang.block.txlist || "交易列表":]</h3>
-            [: var hxs = block_intro.tx_hash_list; :]
+            [: var hxs = block_intro.tx_hash_list || []; :]
             <div class="content">
             [: if(hxs.length>0){ :]
             [: for(var i in hxs){ var one = hxs[i]; :]
                 <p class="row"><label>[:=(++i):]</label><a target="_blank" href="/tx/[:=one:]">[:=one:]</a></p>
             [:}:]
             [:}else{:]
-                <p class="row r1"><b>[:=lang.common.none || "- none -":]</b></p>
+                <p class="row r1"><b>[:=lang.common.none || "暂无":]</b></p>
             [:}:]
             </div>
         </div>

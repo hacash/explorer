@@ -21,9 +21,15 @@ function safe(q) {
 
 // P2SH script addresses, ordered by first discovery (rowid DESC, newest
 // first); `address` is the on-chain base58 literal, `first_ts` unix seconds.
+// Rows also carry `first_height` (int|null) and `first_txid` ("0x"-prefixed
+// hex|null) from the indexer — the provenance of the first discovery; both
+// pass through untouched (null = no proving tx seen yet) and the view links
+// them to /tx and /block.
 exports.list = async function(ctx, opts) {
     opts = opts || {}
+    // clamp here too (not only in the controller) so every caller of this
+    // model stays within hascan's pagination() bounds (limit cap 100)
     let page = opts.page > 0 ? parseInt(opts.page) : 1
-    let limit = opts.limit > 0 ? parseInt(opts.limit) : 20
+    let limit = opts.limit > 0 ? Math.min(parseInt(opts.limit), 100) : 20
     return await safe(hascan.query('p2sh/list', { page, limit }))
 }

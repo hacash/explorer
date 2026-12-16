@@ -1,15 +1,18 @@
 #header{
-    background-color: #3c78c2;
+    background-color: var(--brand-bg);
     .container{
         position: relative;
         padding: 6px 0;
         display: flex;
+        align-items: center;
         justify-content: space-between;
+        column-gap: 12px;
     }
     .lg {
         position: relative;
         display: inline-flex;
         align-items: center;
+        flex: 0 0 auto;
     }
     .pics {
         display: inline-block;
@@ -53,38 +56,84 @@
     .search{
         position: relative;
         top: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex: 0 1 auto;
+        min-width: 0;
         input{
-            display: inline-block;
-            vertical-align: middle;
+            display: block;
+            flex: 0 1 300px;
+            min-width: 140px;
+            width: 300px;
+            max-width: 100%;
             font-size: 12px;
             height: 36px;
             line-height: 36px;
             padding: 0px 8px;
             border-radius: 4px;
-            border: 1px #1c4882 solid;
-            width: 300px;
-            background-color: #ffffff88;
+            // shared input tokens: translucent light field on the brand bar
+            // (light theme), translucent dark field in the dark theme
+            border: 1px var(--ln-strong) solid;
+            background-color: var(--input-bg);
+            color: var(--input-tx);
             box-sizing: border-box;
         }
         input:focus{
             background-color: #fff;
+            color: #333333;
         }
 
         button{
             box-sizing: border-box;
+            flex: 0 0 auto;
             display: inline-block;
-            vertical-align: middle;
             height: 34px;
             line-height: 34px;
             padding: 0px 12px;
-            background: peru;
-            // border: 1px #lightslategrey solid;
+            // same primary palette as .gbtn.solid / --btn-pri-*: one
+            // search-submit style site-wide (light & dark themes)
+            background: var(--btn-pri-bg);
+            border: 1px solid var(--btn-pri-bg);
             font-weight: bold;
-            color: #fff;
+            color: var(--btn-pri-tx);
             border-radius: 4px;
             margin-left: 5px;
-            // text-shadow: 0px -1px 1px rgba(0,0,0,0.4);
             cursor: pointer;
+            &:hover {
+                background: var(--btn-pri-bg-hover);
+                border-color: var(--btn-pri-bg-hover);
+                color: var(--btn-pri-tx);
+            }
+            &:focus-visible {
+                outline: 2px solid rgba(255, 255, 255, 0.85);
+                outline-offset: 1px;
+            }
+        }
+        .hlp{
+            box-sizing: border-box;
+            flex: 0 0 auto;
+            display: inline-block;
+            height: 34px;
+            line-height: 32px;
+            padding: 0 9px;
+            margin-left: 6px;
+            border-radius: 4px;
+            border: 1px solid #ffffff44;
+            background-color: #00000033;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 1px #00000055;
+            white-space: nowrap;
+        }
+        .hlp:hover{
+            background-color: #00000055;
+            color: #fff;
+        }
+        .hlp:focus-visible{
+            outline: 2px solid rgba(255, 255, 255, 0.85);
+            outline-offset: 1px;
         }
     }
 
@@ -94,24 +143,31 @@
         border-top: 1px solid #00000088;
     }
     .nvs {
-        display: none;
-        flex-wrap: wrap; // 7 items need ~671px: wrap instead of clipping on narrow viewports
+        display: flex;
+        flex-wrap: wrap; // 9 items wrap instead of clipping on narrow viewports
         justify-content: center;
+        align-items: center;
         padding: 0px;
     }
     .nv {
         display: block;
         color: #fff;
-        padding: 5px 15px;
+        padding: 5px 10px;
         // margin: 0 8px;
-        font-size: 15px;
+        font-size: 14px;
         line-height: 30px;
-        height: 30px;
+        // 40px under border-box (padding included) == the old 30px content
+        // + 2x5px padding under content-box, so the bar height is unchanged
+        height: 40px;
         text-shadow: 1px 1px 1px #00000088;
         // background-color: #1b3a60;
         // border-radius: 9px;
         border-left: 1px solid transparent;
         border-right: 1px solid transparent;
+        &:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, 0.85);
+            outline-offset: -2px;
+        }
     }
     .nv:hover {
         background-image: linear-gradient(to bottom, #ffffff33, #00000022);
@@ -200,9 +256,9 @@
             border-radius: 0 6px 6px 0;
         }
         .active, .active:hover {
-            background-color: #3c78c2;
-            border-color: #3c78c2;
-            color: #fff;
+            background-color: var(--btn-pri-bg);
+            border-color: var(--btn-pri-bg);
+            color: var(--btn-pri-tx);
         }
     }
     .browsertip {
@@ -214,22 +270,24 @@
         border-radius: 7px;
         // box-shadow: 1px 1px 2px #00000033;
         p {
-            color:  peru;
+            // warning tone comes from the amber box itself; --warn text on the
+            // tinted surface measured 4.25/3.58 (light/dark) — main text passes both
+            color: var(--txt-main);
             font-size: 14px;
             word-break: break-word;
         }
         a {
-            display: inline-block;    
+            display: inline-block;
             padding: 2px 4px;
             border-radius: 4px;
-            background: #c4a10971;
+            background: var(--bg-soft);
             font-weight: bold;
-            color: chocolate !important;
+            color: var(--txt-main) !important;
             font-size: inherit;
         }
         a:hover {
             text-decoration: underline;
-            color: #b4520c !important;
+            color: var(--txt-main) !important;
         }
     }
 }
@@ -264,13 +322,26 @@
         }
     }
     .search{
+        display: flex;
+        justify-content: center;
+        align-items: center;
         text-align: center;
         input{
-            width: 180px;
+            // input takes the remaining row width (style contract: forms fill
+            // their row), capped at the desktop width
+            flex: 1 1 auto;
+            width: auto;
+            max-width: 300px;
+            min-width: 0;
         }
     }
     .nvs {
-        display: none;
+        display: flex;
+        justify-content: center;
+    }
+    .nv {
+        padding: 4px 8px;
+        font-size: 12px;
     }
 }
 

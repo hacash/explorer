@@ -16,12 +16,13 @@
         }
         .li{
             font-size: 12px;
-            color: var(--txt-faint, #999);
+            color: var(--txt-sub, #67757f);
             line-height: 30px;
             b{
                 color: var(--txt-main, #333);
                 font-size: 13px;
                 padding-left: 10px;
+                word-break: break-all;
             }
             .addrstr, .addr, .block{
                 padding-left: 10px;
@@ -39,7 +40,7 @@
                 th{
                     text-align: left;
                     padding: 6px 5px;
-                    color: var(--txt-faint, #999);
+                    color: var(--txt-dim, #899);
                     font-size: 12px;
                     font-weight: normal;
                     border-bottom: 1px solid var(--ln-weak, #88888844);
@@ -60,7 +61,7 @@
                     color: var(--txt-faint, #bbb);
                 }
                 .block{
-                    color: cadetblue;
+                    color: var(--link);
                     &:hover{
                         text-decoration: underline;
                     }
@@ -83,6 +84,7 @@
             text-align: center;
             font-size: 12px;
             color: var(--txt-faint, #bbb);
+            padding: 10px 0;
         }
         .pmore{
             display: block;
@@ -110,14 +112,16 @@
         }
     }
 
-    .notfind{
-        display: block;
-        margin: 40px;
-        padding: 40px;
-        text-align: center;
-        border: 1px dashed var(--ln, #bbb);
-        p{
-            color: var(--hdtt-tx, #996);
+    // not-found card (same .pcard.errcard pattern as the other detail pages);
+    // emsg message text keeps the readable token color on the dark card
+    .errcard{
+        margin: 40px 0;
+        .content{
+            padding: 40px;
+            text-align: center;
+        }
+        .emsg{
+            color: var(--txt-main);
             font-size: 20px;
         }
     }
@@ -135,6 +139,22 @@
             }
         }
     }
+    // long single-token values (contract address, 64-hex edition hash):
+    // one ellipsized line instead of a wrap wall; the full value stays in
+    // the DOM (href/title/textContent) so the hover copy button copies it
+    .info .li .addrstr, .code .li .edhash{
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: bottom;
+    }
+    // crumb tail: let the address break mid-token instead of clipping on
+    // very narrow screens (no effect at normal widths)
+    .crumb span{
+        word-break: break-all;
+    }
     .updates{
         .content {
             table, tr, td {
@@ -150,6 +170,520 @@
                 }
             }
             td.num, th:last-child, td:last-child {
+                text-align: left;
+            }
+        }
+    }
+}
+
+}
+
+
+// ---------------------------------------------------------------------------
+// PH1 phase1: on-chain contract state card (code card). Appended block so the
+// rules above stay untouched; theme vars only.
+// ---------------------------------------------------------------------------
+
+#contract{
+
+    .code{
+        .content{
+            display: block;
+        }
+        .li{
+            font-size: 12px;
+            color: var(--txt-sub, #67757f);
+            line-height: 30px;
+            b{
+                color: var(--txt-main, #333);
+                font-size: 13px;
+                padding-left: 10px;
+                word-break: break-all;
+            }
+            .addrstr, .addr, .block, .edhash{
+                padding-left: 10px;
+                font-size: 13px;
+            }
+            .edhash{
+                word-break: break-all;
+            }
+            .addrlist{
+                padding-left: 10px;
+                .ctra{
+                    padding-right: 8px;
+                }
+            }
+            .sto_nr{
+                color: var(--txt-faint, #bbb);
+            }
+        }
+        .stonote{
+            text-align: center;
+            font-size: 12px;
+            color: var(--txt-faint, #bbb);
+            padding: 12px 0;
+        }
+        .fnhd{
+            font-size: 13px;
+            color: var(--txt-main, #333);
+            margin: 16px 0 4px 0;
+            i{
+                color: var(--txt-faint, #999);
+                font-style: normal;
+                font-size: 12px;
+                padding-left: 4px;
+            }
+        }
+        // one collapsible row per abstract call / user function
+        .cfn{
+            display: block;
+            border-top: 1px dashed var(--ln-weak, #88888844);
+            padding: 2px 0;
+            summary{
+                cursor: pointer;
+                user-select: none;
+                font-size: 12px;
+                line-height: 26px;
+                color: var(--txt-faint, #999);
+                &:hover{
+                    color: var(--txt-main, #333);
+                }
+                &::marker{
+                    color: var(--txt-faint, #aaa);
+                }
+                .fname{
+                    color: var(--txt-main, #333);
+                    font-size: 13px;
+                    padding-left: 6px;
+                    padding-right: 8px;
+                    word-break: break-all;
+                }
+                i{
+                    font-style: normal;
+                    color: var(--txt-faint, #bbb);
+                    font-size: 12px;
+                    padding-right: 8px;
+                    word-break: break-all;
+                }
+                .fex{
+                    border: 1px solid var(--ln-weak, #88888844);
+                    border-radius: var(--card-radius, 4px);
+                    padding: 0 4px;
+                    font-size: 11px;
+                    color: var(--txt-faint, #999);
+                }
+                .fpk{
+                    padding-right: 8px;
+                }
+            }
+            .fbody{
+                padding: 4px 0 10px 22px;
+                pre.cdecode{
+                    margin: 0;
+                    padding: 8px 10px;
+                    background-color: var(--bg-softer, #f6f6f6);
+                    border: 1px solid var(--ln-weak, #88888844);
+                    border-radius: var(--card-radius, 4px);
+                    font-size: 12px;
+                    line-height: 18px;
+                    color: var(--txt-main, #333);
+                    overflow: auto;
+                    max-height: 320px;
+                }
+                .fnote{
+                    display: block;
+                    font-size: 12px;
+                    color: var(--txt-faint, #bbb);
+                    padding-top: 4px;
+                    word-break: break-all;
+                }
+                .fmorebtn{
+                    margin: 8px 0 0 0;
+                    text-align: center;
+                    .button{
+                        display: inline-block;
+                        color: var(--link, cadetblue);
+                        padding: 6px 18px;
+                        border-radius: var(--card-radius, 4px);
+                        cursor: pointer;
+                        background-color: var(--bg-softer, transparent);
+                        border: 1px solid var(--ln, cadetblue);
+                        &:hover{
+                            background-color: var(--bg-hover, transparent);
+                            box-shadow: none;
+                        }
+                        span{
+                            font-size: 12px;
+                            line-height: 14px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+
+@media screen and (max-width: @mobile_width)  {
+
+#contract{
+    .code{
+        .fbody{
+            padding-left: 10px;
+        }
+    }
+}
+
+}
+
+
+// ---------------------------------------------------------------------------
+// PH1 P0-4: deploy/update transaction links. The info card's deploy row and
+// the updates table's height cell show a "·"-separated tx link next to the
+// block link when hascan carries a valid "0x"-prefixed body hash (null rows
+// render nothing extra). Link color/hover come from the existing #contract a
+// rule and the table's td i rule already dims the separator; appended block,
+// theme vars only.
+// ---------------------------------------------------------------------------
+
+#contract{
+
+    .info .li{
+        .lsep{
+            font-style: normal;
+            color: var(--txt-faint, #999);
+            padding: 0 4px 0 6px;
+        }
+        .txl{
+            font-size: 13px;
+        }
+    }
+
+}
+
+
+// ---------------------------------------------------------------------------
+// A7/B1/B2/B3/B4/B5: code card tools, raw hex/decompile controls, relationship
+// panel, and expandable update changes. Appended block; theme vars only.
+// ---------------------------------------------------------------------------
+
+#contract{
+
+    .ctbtn{
+        display: inline-block;
+        margin: 0;
+        padding: 5px 10px;
+        border: 1px solid var(--ln, #88888844);
+        border-radius: var(--card-radius, 4px);
+        background-color: var(--bg-soft, transparent);
+        color: var(--txt-sub, #67757f);
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: normal;
+        cursor: pointer;
+        box-sizing: border-box;
+        &:hover{
+            background-color: var(--bg-hover, transparent);
+            color: var(--txt-main, #333);
+        }
+        &.on{
+            color: var(--link, #3c78c2);
+            border-color: var(--link, #3c78c2);
+            background-color: var(--bg-softer, transparent);
+        }
+        &:disabled{
+            opacity: 0.5;
+            cursor: default;
+        }
+    }
+
+    .code{
+        .codetools{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 12px 0 4px 0;
+        }
+        .ctfilter{
+            display: block;
+            flex: 1 1 150px;
+            min-width: 0;
+            max-width: 100%;
+            margin: 0;
+            padding: 5px 8px;
+            border: 1px solid var(--ln, #88888844);
+            border-radius: var(--card-radius, 4px);
+            background-color: var(--input-bg, #ffffffbb);
+            color: var(--input-tx, #333);
+            font-size: 12px;
+            line-height: 16px;
+            box-sizing: border-box;
+        }
+        .ctsel{
+            display: block;
+            max-width: 100%;
+            margin: 0;
+            padding: 5px 6px;
+            border: 1px solid var(--ln, #88888844);
+            border-radius: var(--card-radius, 4px);
+            background-color: var(--input-bg, #ffffffbb);
+            color: var(--input-tx, #333);
+            font-size: 12px;
+            line-height: 16px;
+            box-sizing: border-box;
+        }
+        .ctext{
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--txt-sub, #67757f);
+            cursor: pointer;
+            input{
+                display: inline-block;
+                width: auto;
+                margin: 0;
+                padding: 0;
+            }
+        }
+        .cnomatch{
+            text-align: center;
+            font-size: 12px;
+            color: var(--txt-faint, #bbb);
+            padding: 10px 0;
+        }
+        .fnsec{
+            display: block;
+        }
+        .fbody{
+            .fbar{
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                margin: 0 0 8px 0;
+            }
+            .fnote .ctbtn{
+                margin-left: 6px;
+            }
+            pre.cdecode.cwrap{
+                white-space: pre-wrap;
+                word-break: break-all;
+                overflow-x: hidden;
+            }
+        }
+
+        // B4: compact responsive library/inherit relationship panel
+        .relpanel{
+            margin: 12px 0 4px 0;
+            padding: 10px;
+            border: 1px solid var(--ln-weak, #88888844);
+            border-radius: var(--card-radius, 4px);
+            background-color: var(--bg-softer, transparent);
+            box-sizing: border-box;
+            .reltitle{
+                font-size: 12px;
+                color: var(--txt-faint, #999);
+                margin-bottom: 8px;
+            }
+            .relroot{
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                text-align: center;
+                padding: 4px 0 10px 0;
+                margin-bottom: 8px;
+                border-bottom: 1px dashed var(--ln-weak, #88888844);
+                .relrole{
+                    font-size: 11px;
+                    color: var(--txt-faint, #999);
+                }
+                .ctra{
+                    font-size: 13px;
+                    color: var(--txt-main, #333);
+                    word-break: break-all;
+                    max-width: 100%;
+                }
+            }
+            .relgroups{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .relgroup{
+                flex: 1 1 220px;
+                min-width: 0;
+            }
+            .relghd{
+                font-size: 12px;
+                color: var(--txt-main, #333);
+                margin-bottom: 6px;
+                i{
+                    font-style: normal;
+                    color: var(--txt-faint, #999);
+                    font-size: 11px;
+                }
+            }
+            .relnodes{
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .relnode{
+                display: inline-block;
+                max-width: 100%;
+                box-sizing: border-box;
+                padding: 3px 8px;
+                border: 1px solid var(--ln-weak, #88888844);
+                border-radius: var(--card-radius, 4px);
+                background-color: var(--bg-soft, transparent);
+                font-size: 12px;
+                line-height: 18px;
+                word-break: break-all;
+            }
+        }
+    }
+
+    .updates{
+        .datas{
+            td.updctl{
+                white-space: nowrap;
+            }
+            .updbtn{
+                padding: 3px 8px;
+                font-size: 11px;
+                line-height: 14px;
+            }
+            tr.upddetail td{
+                text-align: left;
+                padding: 8px 10px;
+                background-color: var(--bg-softer, transparent);
+            }
+            .updd{
+                font-size: 12px;
+                line-height: 20px;
+                color: var(--txt-sub, #67757f);
+                word-break: break-word;
+            }
+            .updnote{
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 6px;
+                font-size: 12px;
+                color: var(--txt-faint, #999);
+            }
+            .updrev{
+                margin: 0 0 4px 0;
+                color: var(--txt-faint, #999);
+                b{
+                    color: var(--txt-main, #333);
+                    font-size: 13px;
+                }
+            }
+            .updgrp{
+                margin-top: 6px;
+            }
+            .updghd{
+                margin: 0 0 2px 0;
+                font-size: 12px;
+                color: var(--txt-main, #333);
+                font-weight: bold;
+                i{
+                    font-style: normal;
+                    color: var(--txt-faint, #999);
+                    font-weight: normal;
+                    padding-left: 4px;
+                }
+            }
+            .updrow{
+                margin: 2px 0;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 4px;
+            }
+            .updlbl{
+                color: var(--txt-faint, #999);
+                white-space: nowrap;
+            }
+            .updval{
+                display: inline-flex;
+                flex-wrap: wrap;
+                align-items: baseline;
+                gap: 2px;
+                max-width: 100%;
+                word-break: break-all;
+                margin-right: 6px;
+            }
+            .updidx{
+                font-style: normal;
+                color: var(--txt-faint, #999);
+                padding-right: 2px;
+            }
+            .updfns{
+                margin: 2px 0;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 4px 8px;
+            }
+            .updfn{
+                display: inline-flex;
+                align-items: center;
+                gap: 3px;
+                max-width: 100%;
+                word-break: break-all;
+                b{
+                    color: var(--txt-main, #333);
+                    font-size: 12px;
+                }
+            }
+            .updd .ctra{
+                color: var(--link, #3c78c2);
+                word-break: break-all;
+            }
+        }
+    }
+
+}
+
+
+@media screen and (max-width: @mobile_width)  {
+
+#contract{
+    .code{
+        .codetools{
+            gap: 4px;
+        }
+        .ctfilter{
+            flex: 1 1 100%;
+        }
+        .ctsel{
+            flex: 1 1 120px;
+        }
+        .fbody .fbar{
+            gap: 4px;
+        }
+        .relpanel{
+            padding: 8px;
+        }
+        .relgroup{
+            flex: 1 1 100%;
+        }
+    }
+    .updates{
+        .datas{
+            tr.upddetail td{
+                padding: 8px 2px;
+            }
+            .updrow{
+                align-items: flex-start;
+            }
+            td.updctl{
                 text-align: left;
             }
         }

@@ -1,7 +1,7 @@
 module.exports = {
 
     block: "Block",
-    block_intro: "Intro",
+    block_intro: "Block summary",
 
     height: "Height",
     hash: "Hash",
@@ -13,7 +13,7 @@ module.exports = {
     reward: "Reward Amount",
     rwdaddr: "Reward Address",
     rwdmsg: "Coinbase Message",
-    msg_unknown: "unknown",
+    msg_unknown: "Unknown",
     txcount: "Tx Count",
 
     txlist: "Tx List",
@@ -36,13 +36,11 @@ module.exports = {
     sum_fee: "Fees",
 
     // prev/next height navigation + height jump (A5)
-    prev_height: "Height -1",
-    next_height: "Height +1",
+    prev_height: "Prev block",
+    next_height: "Next block",
     jump_to: "Height or block hash",
     jump_btn: "Jump",
-    jump_invalid: "Please enter a block height or a 64-character block hash",
-
-    notfind: "Sorry, Not find.",
+    jump_invalid: "Enter a block height or a 64-character block hash",
 
 
 }

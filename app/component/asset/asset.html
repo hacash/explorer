@@ -40,14 +40,26 @@
                         <b>-</b>
                         [: } :]
                     </p>
-                    <p class="li">[:=lang.asset.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost : '-' :]</b></p>
-                    <p class="li">[:=lang.asset.chain_meta || "链上 metadata":]: <b>[:=v.meta:]</b></p>
+                    <p class="li">[:=lang.asset.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost+' '+v.pcost_note : '-' :]</b></p>
+                    <p class="li">[:=lang.asset.chain_meta || "链上元数据":]:
+                        [: if(v.meta === 'true'){ :]
+                        <b>[:=lang.asset.meta_yes || "Yes":]</b>
+                        [: } else if(v.meta === 'false'){ :]
+                        <b>[:=lang.asset.meta_no || "No":]</b>
+                        [: } else { :]
+                        <b>-</b>
+                        [: } :]
+                    </p>
                 </div>
             </div>
         </div>
         [: } else { :]
-        <div class="notfind">
-            <p>[:=lang.asset.not_found || "未找到该资产":]</p>
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.notfind || "Not Found":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.asset.not_found || "Asset not found":]</p>
+                <p class="hmlk"><a class="gbtn" href="/">[:=lang.common.back_home || "Back to Home":]</a></p>
+            </div>
         </div>
         [: } :]
     </div>

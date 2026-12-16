@@ -51,14 +51,32 @@
                 line-height: 36px;
                 padding: 0px 14px;
                 margin-left: 8px;
-                background: peru;
-                color: #fff;
+                // one search-submit style site-wide: same primary palette as
+                // the header submit (--btn-pri-*), was a raw `peru` literal
+                background: var(--btn-pri-bg);
+                border: 1px solid var(--btn-pri-bg);
+                color: var(--btn-pri-tx);
                 font-weight: bold;
                 border-radius: 4px;
                 cursor: pointer;
+                &:hover {
+                    background: var(--btn-pri-bg-hover);
+                    border-color: var(--btn-pri-bg-hover);
+                }
+                &:focus-visible {
+                    outline: 2px solid var(--link);
+                    outline-offset: 1px;
+                }
             }
         }
-        .nfhome{
+        .nfbtns{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .nfhome, .nfhelp{
             display: inline-block;
         }
     }

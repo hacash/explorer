@@ -1,6 +1,60 @@
 
 #address{
 
+    // address type badge (phase1 item 20): small muted tag after the address
+    // in the crumb, gtag-like; text comes from i18n (Contract / ScriptMH)
+    .atag{
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 7px;
+        border-radius: 3px;
+        background-color: var(--bg-soft, #00000011);
+        border: 1px solid var(--ln-weak, #88888844);
+        color: var(--txt-dim, #889);
+        font-size: 11px;
+        font-style: normal;
+        font-weight: normal;
+        vertical-align: middle;
+    }
+    // explicit copy chip next to the address in the crumb (touch-friendly
+    // twin of the shared hover .copybtn); ok state after a successful copy
+    .cpaddr{
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 7px;
+        border-radius: 3px;
+        background-color: var(--bg-soft, #00000011);
+        border: 1px solid var(--ln-weak, #88888844);
+        color: var(--txt-dim, #889);
+        font-size: 11px;
+        font-style: normal;
+        font-weight: normal;
+        vertical-align: middle;
+        cursor: pointer;
+        user-select: none;
+        &:hover{
+            background-color: var(--bg-hover, #00000022);
+            color: var(--txt-main, inherit);
+        }
+        &.cpok{
+            border-color: var(--good, #2f7d42);
+            color: var(--good, #2f7d42);
+        }
+    }
+    // one-line /p2sh hint shown under the crumb for scriptmh addresses
+    .typehint{
+        margin: 0 0 12px 0;
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--txt-dim, #889);
+        a{
+            color: var(--link, dodgerblue);
+            &:hover{
+                text-decoration: underline;
+            }
+        }
+    }
+
     .info .content {
         display: flex;
         justify-content: space-between;
@@ -13,13 +67,15 @@
         display: inline-block;
         text-align: center;
         border-radius: 100px;
-        background: #999;
-        color: #fff;
+        background: var(--bg-soft, #99999933);
+        border: 1px solid var(--ln-weak, #88888844);
+        color: var(--txt-dim, #889);
         font-size: 14px;
-        line-height: 16px;
+        line-height: 14px;
         margin-left: 10px;
+        vertical-align: middle;
         &:hover {
-            background: chocolate;
+            background: var(--bg-hover, #99999944);
         }
     }
     .cfmtip {
@@ -34,20 +90,20 @@
         .li{
             // width: 100px;
             font-size: 12px;
-            color: #999;
+            color: var(--txt-sub, #999);
             line-height: 30px;
             b{
                 // float: right;
-                color: #000;
+                color: var(--txt-main, #000);
                 font-size: 13px;
                 padding-left: 10px;
             }
         }
     }
     .btn{
-        background-color: var(--bg-soft, steelblue);
-        border: 1px solid var(--ln, steelblue);
-        color: var(--link, #fff);
+        background-color: var(--bg-soft, #99999933);
+        border: 1px solid var(--ln, #88888844);
+        color: var(--link, #3c78c2);
         padding: 0 12px;
         height: 36px;
         line-height: 34px;
@@ -55,15 +111,12 @@
         border-radius: var(--card-radius, 4px);
         cursor: pointer;
         &:hover{
-            background-color: var(--bg-hover, steelblue);
+            background-color: var(--bg-hover, #99999944);
         }
     }
     .assets{
         .datas{
             width: 100%;
-            th label{
-                color: var(--txt-sub, #999);
-            }
             .ticket{
                 font-style: normal;
                 color: var(--txt-faint, #999);
@@ -96,53 +149,85 @@
                 text-decoration: underline;
             }
         }
+        .li .addrstr{
+            color: var(--txt-main);
+            font-size: 13px;
+            padding-left: 10px;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+        }
+        .li .edhash{
+            word-break: break-all;
+            overflow-wrap: anywhere;
+        }
+        .li .stateok{
+            color: var(--good);
+        }
+        .stonote{
+            text-align: center;
+            font-size: 12px;
+            color: var(--txt-faint);
+            padding: 12px 0;
+        }
+        .content > .gbox{
+            text-align: center;
+            .golink{
+                margin-left: 0;
+            }
+        }
         .gbox{
             margin-top: 8px;
         }
         .golink{
             display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
             margin-left: 10px;
             padding: 7px 18px;
             font-size: 14px;
             line-height: 14px;
             border-radius: var(--card-radius, 4px);
-            background-color: var(--bg-soft, steelblue);
-            border: 1px solid var(--ln, steelblue);
-            color: var(--link, #fff);
+            background-color: var(--bg-soft, #99999933);
+            border: 1px solid var(--ln, #88888844);
+            color: var(--link, #3c78c2);
             cursor: pointer;
+            word-break: break-word;
             i{
                 font-style: normal;
             }
             &:hover{
-                background-color: var(--bg-hover, steelblue);
+                background-color: var(--bg-hover, #99999944);
             }
         }
     }
     .alldmdns {
-        font-family: 'Courier New', Courier, monospace;
+        // the 6-letter names must align: the global `* { font: ... }` reset
+        // hits every .dmn directly and would override an inherited family,
+        // so the monospace family is declared on the links themselves
+        font-family: monospace;
         word-break: break-all;
-        line-height: 26px;
         .dmn {
             display: inline-block;
-            font-size: 14px;
-            margin-right: 10px;
+            font-family: monospace;
+            font-size: 13px;
+            margin-right: 8.8px;
             color: var(--link, cadetblue);
             &:hover {
                 text-decoration: underline;
             }
         }
     }
-    .dmore {
+    // client-side "load all" chip: reveals the remaining injected names
+    .dmnall {
+        display: inline-block;
         margin-top: 8px;
-        font-size: 12px;
-        color: var(--txt-dim, #999);
     }
     .ckdms {
         margin: 0 0 20px 0;
         label {
             display: block;
             font-size: 13px;
-            color: #777;
+            color: var(--txt-dim, #777);
             margin: 0 0 2px 5px;
         }
         input, button {
@@ -164,7 +249,7 @@
     .cointrs, .optlogs, .assets{
         .hdtt i{
             font-size: 12px;
-            color: #aaa;
+            color: var(--hdtt-tx, #aaa);
         }
         .ttp{
             padding-bottom: 18px;
@@ -204,6 +289,9 @@
             div.row{
                 padding: 10px 0;
             }
+            th label{
+                color: var(--txt-sub, #999);
+            }
             label{
                 display: inline-block;
                 width: 40px;
@@ -219,28 +307,26 @@
                 margin-left: 5px;
                 u{
                     font-size: inherit;
-                    // background: lightcyan;
-                    color: darkolivegreen;
-                    // font-weight: bold;
+                    color: var(--accent, darkolivegreen);
                     border-radius: 4px;
                     padding: 0 2px;
-                    border: 1px #aaa dashed;
+                    border: 1px solid var(--ln-strong, #aaaaaa);
                 }
             }
             .type {
-                color: cadetblue;
+                color: var(--accent, cadetblue);
             }
             .block {
-                color: cadetblue;
+                color: var(--link, cadetblue);
                 &:hover{
                     text-decoration: underline;
                 }
             }
             .addr {
-                color: dodgerblue;
+                color: var(--link, dodgerblue);
             }
             .id {
-                color: mediumseagreen;
+                color: var(--link, mediumseagreen);
                 &:hover{
                     text-decoration: underline;
                 }
@@ -248,10 +334,10 @@
             .hac {
             }
             .hacd {
-                color: #55afff;
+                color: var(--accent, #55afff);
             }
             .sat {
-                color: #afa95d;
+                color: var(--warn, #afa95d);
             }
             tr {
             }
@@ -273,9 +359,9 @@
             padding: 10px 0;
             button{
                 display: inline-block;
-                background: var(--bg-softer, cadetblue);
-                border: 1px solid var(--ln, cadetblue);
-                color: var(--link, #fff);
+                background: var(--bg-softer, #99999922);
+                border: 1px solid var(--ln, #88888844);
+                color: var(--link, #3c78c2);
                 font-size: 12px;
                 line-height: 24px;
                 height: 26px;
@@ -283,7 +369,7 @@
                 border-radius: var(--card-radius, 4px);
                 cursor: pointer;
                 &:hover{
-                    background: var(--bg-hover, cadetblue);
+                    background: var(--bg-hover, #99999944);
                     box-shadow: none;
                 }
             }
@@ -291,7 +377,7 @@
         .ok{
             text-align: center;
             font-size: 12px;
-            color: #bbb;
+            color: var(--txt-faint, #bbb);
 
         }
     }
@@ -369,7 +455,7 @@
             }
         }
     }
-    .optlos{
+    .optlogs{
         .datas{
             p{
                 display: block;

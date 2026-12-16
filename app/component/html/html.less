@@ -10,11 +10,20 @@
     border: none;
     padding: 0;
     margin: 0;
-    font: 12px/1.6 tahoma,arial,'Hiragino Sans GB', '微软雅黑', 'sans-serif'; 
+    font: 12px/1.6 tahoma,arial,'Hiragino Sans GB', '微软雅黑', 'sans-serif';
     // font-family: 'Rubik', sans-serif;
     list-style: none;
     text-decoration: none;
-    outline: none; 
+    outline: none;
+    // responsive base: paddings/borders count inside declared widths, so
+    // fixed-width rows and form controls stop overflowing narrow screens
+    box-sizing: border-box;
+}
+// responsive images: never wider than their container; explicit component
+// CSS (e.g. header logo sizing) still wins over the height fallback
+img {
+    max-width: 100%;
+    height: auto;
 }
 
 html {
@@ -37,6 +46,14 @@ html, body, ol, ul{
     display: none;
 }
 
+// visible empty-state value ("None / 暂无") for detail rows; distinct from
+// the .none hide-utility above, which older templates once collided with
+// and silently hid the text
+.empty{
+    color: var(--txt-faint);
+    font-style: normal;
+}
+
 [v-cloak] {
     display: none;
 }
@@ -52,19 +69,52 @@ input, textarea {
 }
 textarea {
     width: 600px;
+    max-width: 100%;
     height: 100px;
 }
+// every raw <button> (form submits included) shares one token-driven style;
+// .blue / .solid mean "primary", .red means "danger" — no per-page palettes
 button {
     padding: 10px 15px;
-    background-color: salmon;
-    color: white;
+    background-color: var(--bg-soft);
+    border: 1px solid var(--ln);
+    border-radius: var(--card-radius);
+    color: var(--txt-sub);
     font-weight: bold;
     cursor: pointer;
-    &.blue {
-        background-color: rgb(58, 112, 211);
+    &:hover {
+        background-color: var(--bg-hover);
+        color: var(--txt-main);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--link);
+        outline-offset: 1px;
+    }
+    &.blue, &.solid {
+        background-color: var(--btn-pri-bg);
+        border-color: var(--btn-pri-bg);
+        color: var(--btn-pri-tx);
+        &:hover {
+            background-color: var(--btn-pri-bg-hover);
+            color: var(--btn-pri-tx);
+        }
     }
     &.red {
-        background-color: rgb(211, 60, 22);
+        background-color: var(--btn-danger-bg);
+        border-color: var(--btn-danger-bg);
+        color: var(--btn-pri-tx);
+        &:hover {
+            background-color: var(--btn-danger-bg-hover);
+            color: var(--btn-pri-tx);
+        }
+    }
+}
+// themed default for links that no component styles explicitly (was UA
+// blue #0000EE); components that set their own link colors still win
+a {
+    color: var(--link);
+    &:visited {
+        color: var(--link-visited);
     }
 }
     
@@ -109,21 +159,35 @@ button {
     --bg-hover: rgba(125, 138, 150, 0.20);
     --bg-card: #f3f4f7;                        // card wrapper fill
     --bg-card-in: #ffffff;                     // card content surface
-    // text colors (theme dependent)
+    // text colors (theme dependent). Light values are tuned so every step
+    // of the ramp keeps >= 4.5:1 against white and the card/table surfaces
+    // (#f3f4f7, table header tint); the hierarchy comes from the distance
+    // between steps, not from dropping below the contrast floor.
     --txt-main: #3d4b54;
-    --txt-sub: #67757f;
-    --txt-dim: #84939d;
-    --txt-faint: #9aa8b1;
-    --link: #3c78c2;
-    --link-visited: #3c78c2;
+    --txt-sub: #47555f;
+    --txt-dim: #55626d;
+    --txt-faint: #646f78;
+    --link: #3468ae;
+    --link-visited: #3468ae;
     --accent: #33728a;
-    --good: #3c8f4f;
-    --warn: #a8762a;
+    --good: #2f7d42;
+    --warn: #8a6122;
     --bad: #b05252;
     --hdtt-bg: rgba(175, 175, 108, 0.14);     // card title bar fill
-    --hdtt-tx: #8a8a5a;
+    --hdtt-tx: #6e6d44;
+    --th-bg: rgba(160, 205, 205, 0.13);        // table header tint (both themes)
+    // brand bar (header nav / footer): one blue in the light theme; the
+    // dark theme's bar is the near-black surface color
+    --brand-bg: #3c78c2;
+    // buttons: solid/primary & danger fills carry white text, so both themes
+    // keep their fills dark enough for >= 4.5:1
+    --btn-pri-bg: #3468ae;
+    --btn-pri-bg-hover: #2b5794;
+    --btn-pri-tx: #ffffff;
+    --btn-danger-bg: #b05252;
+    --btn-danger-bg-hover: #a04444;
     --input-bg: #ffffffbb;
-    --input-tx: #333;
+    --input-tx: #333333;
     // fork-monitoring tiles: opaque so the timeline bar behind them
     // cannot bleed through (semi-transparent fills would show it)
     --fork-blk: #eeeeee;
@@ -137,10 +201,12 @@ button {
 }
 
 body.dark {
+    // dark ramp: every value keeps >= 4.5:1 against #222/#333 and the
+    // table-header tint over #333 (~rgb(65,71,71))
     --txt-main: #dde5ea;
-    --txt-sub: #a8b6c0;
-    --txt-dim: #93a3ae;
-    --txt-faint: #7d8e99;
+    --txt-sub: #c2ccd4;
+    --txt-dim: #aebcc6;
+    --txt-faint: #a9b6c0;
     --link: #7ab1e8;
     --link-visited: #7ab1e8;
     --accent: #6cc3d8;
@@ -149,9 +215,14 @@ body.dark {
     --bad: #e08a8a;
     --bg-card: #222222;
     --bg-card-in: #333333;
+    --brand-bg: #333333;
     --hdtt-tx: #b9b97e;
     --input-bg: rgba(255, 255, 255, 0.12);
     --input-tx: #e8eef2;
+    --btn-pri-bg: #2e6cb8;
+    --btn-pri-bg-hover: #25578f;
+    --btn-danger-bg: #a04444;
+    --btn-danger-bg-hover: #8f3a3a;
     --fork-blk: #2b3136;
     --fork-blk-deep: #22272b;
 }
@@ -171,13 +242,20 @@ body.dark {
         background-color: var(--bg-hover);
         color: var(--txt-main);
     }
+    &:focus-visible {
+        outline: 2px solid var(--link);
+        outline-offset: 1px;
+    }
+    // primary solid — THE search-submit / main-action style; raw <button>
+    // elements share the same palette via --btn-pri-* (see button rule above)
     &.solid {
-        background-color: #8097b3;
-        border-color: #8097b3;
-        color: #fff;
+        background-color: var(--btn-pri-bg);
+        border-color: var(--btn-pri-bg);
+        color: var(--btn-pri-tx);
         font-weight: bold;
         &:hover{
-            background-color: #5079bb;
+            background-color: var(--btn-pri-bg-hover);
+            color: var(--btn-pri-tx);
         }
     }
 }
@@ -190,6 +268,120 @@ body.dark {
     border: 1px solid var(--ln-weak);
     color: var(--txt-dim);
     font-size: 11px;
+}
+
+
+// ---- shared page patterns ----
+// Card / table / pagination bases every page inherits. Detail pages scope
+// extra rules under .ppage (header.less) and the homepage re-declares
+// .mtable/.pmore with the same values (index.less) — those later rules win
+// the cascade where they exist, so these bases only fill the gaps and keep
+// every page on one look.
+
+// card wrapper: bordered surface with an opaque theme fill (dark theme used
+// to leave detail cards transparent on the black page)
+.pcard {
+    border: 1px solid var(--ln);
+    border-radius: var(--card-radius);
+    background-color: var(--bg-card-in);
+    // base text color for bare text nodes (a plain <p> used to inherit the
+    // body color and vanish on the dark card surface)
+    color: var(--txt-main);
+    .hdtt {
+        padding: 5px 15px;
+        border-radius: var(--card-radius) var(--card-radius) 0 0;
+        background: var(--hdtt-bg);
+        color: var(--hdtt-tx);
+        font-size: var(--fs-hdtt);
+    }
+    .content {
+        padding: 16px 16px;
+    }
+}
+
+// table-in-card pattern (homepage lists; shared contract for all pages)
+.mtable {
+    .wrap {
+        background-color: var(--bg-card);
+        border-radius: var(--card-radius);
+        h1 {
+            color: var(--txt-main);
+            font-size: var(--fs-card-tt);
+            line-height: 17px;
+            padding: 10px 16px;
+            position: relative;
+            span.tv {
+                padding-top: 2px;
+                float: right;
+                font-size: 10px;
+                color: var(--txt-faint);
+            }
+        }
+        .con {
+            background-color: var(--bg-card-in);
+            color: var(--txt-main);
+            border-radius: 0 0 var(--card-radius) var(--card-radius);
+            padding: 20px 0;
+            text-align: center;
+            table {
+                display: inline-block;
+                border-collapse: collapse;
+                border: none;
+                tr {
+                    position: relative;
+                }
+                th, td {
+                    padding: 10px;
+                    font-size: var(--fs-main);
+                    line-height: 14px;
+                }
+                th {
+                    background: var(--th-bg);
+                    color: var(--txt-dim);
+                    font-weight: bold;
+                }
+                td {
+                    white-space: pre-wrap;
+                    word-break: break-all;
+                    color: var(--txt-main);
+                    border-bottom: 1px solid var(--ln-weak);
+                }
+            }
+        }
+        .item {
+            padding: 15px 0;
+            border-bottom: 1px dashed var(--ln);
+        }
+    }
+}
+
+// "load more" pagination chip
+div.pmore {
+    display: block;
+    padding: 20px 0;
+    text-align: center;
+    .button {
+        display: inline-block;
+        color: var(--link);
+        font-size: 14px;
+        line-height: 14px;
+        // no fixed height (border-box would collapse the content box below
+        // zero once padding + border are subtracted); line-height + padding
+        // size the chip
+        padding: 8px 20px;
+        border-radius: var(--card-radius);
+        cursor: pointer;
+        background-color: var(--bg-softer);
+        border: 1px solid var(--ln);
+        &:hover {
+            background-color: var(--bg-hover);
+            box-shadow: none;
+        }
+        span {
+            font-size: var(--fs-main);
+            line-height: 14px;
+        }
+    }
 }
 
 
@@ -231,6 +423,16 @@ body.dark {
         margin: 0 4px;
         color: var(--txt-faint);
     }
+}
+
+// muted HAC unit annotation appended after raw-unit amounts, e.g.
+// "ㄜ322081:242 (≈0.32)" — size follows the surrounding amount text
+// (font-size:inherit overrides the global 12px rule so notes match their
+// amount's size), only the color is dimmed (readable on both themes)
+.hnote {
+    font-style: normal;
+    font-size: inherit;
+    color: var(--txt-dim);
 }
 
 

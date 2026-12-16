@@ -5,11 +5,15 @@ let diamond = $id("diamond")
 let lgene = dia_life_gene
 , dianm = dia_name
 , dianb = dia_number
-, vgstr = DiamondLifeGeneConvertVisualGene(lgene, dianm)
+// not-found pages have no #card / visualization markup; skip the legacy
+// renderers instead of throwing on absent elements (or empty gene data)
+, dia_can_render = !!((lgene && dianm) && $id('card'))
+, vgstr = dia_can_render ? DiamondLifeGeneConvertVisualGene(lgene, dianm) : ''
 ;
 
 // card
 (function(){
+    if(!dia_can_render) return
 
     let ista = function(str, a,  xs) {
         let s = []
@@ -191,6 +195,7 @@ function doSaveFile(value, type, name) {
 
 // HIP-5
 ;(function(){
+    if(!dia_can_render) return
 
     let diaimg = $id("diaimg")
     , sbp = $id("showbigimg")
@@ -224,6 +229,7 @@ function doSaveFile(value, type, name) {
 
 // HIP-8
 ;(function(){
+    if(!dia_can_render) return
 
     let diaimg = $id("hip8img")
     , lgene = $attr(diaimg, "life_gene")
@@ -252,6 +258,7 @@ function doSaveFile(value, type, name) {
 
 // HIP-9
 ;(function(){
+    if(!dia_can_render) return
 
     let diaimg = $id("hip9img")
     , lgene = $attr(diaimg, "life_gene")

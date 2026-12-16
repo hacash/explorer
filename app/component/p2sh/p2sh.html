@@ -17,6 +17,7 @@
                     <tr>
                         <th class="num"><label>#</label></th>
                         <th><label>[:=lang.p2sh.col_addr || "P2SH 地址":]</label></th>
+                        <th><label>[:=lang.p2sh.col_proof || "首次证明":]</label></th>
                         <th><label>[:=lang.p2sh.col_first || "首次出现时间":]</label></th>
                     </tr>
                     <!-- address strings are indexer-supplied on-chain base58
@@ -25,6 +26,17 @@
                     <tr :class="{row:1,r0:i==0}" v-for="(one, i) in list">
                         <td class="num">{{(page-1)*limit + i + 1}}</td>
                         <td class="addrtd"><a class="addr" target="_blank" :href="'/address/'+one.address">{{one.address}}</a></td>
+                        <!-- first proof: txid carries a "0x" prefix from the
+                             indexer and the tx page wants bare hex, so
+                             proofTxid() strips + validates it; the height next
+                             to it links to the block. No proving tx seen yet ->
+                             muted dash with an explanatory tooltip. -->
+                        <td class="proof">
+                            <template v-if="proofTxid(one)">
+                                <a class="txl" target="_blank" :title="proofTxid(one)" :href="'/tx/'+proofTxid(one)">{{shortTxid(proofTxid(one))}}</a><span v-if="one.first_height > 0"> @ <a class="blkl" target="_blank" :href="'/block/'+one.first_height">{{one.first_height}}</a></span>
+                            </template>
+                            <span v-else class="noproof" title="[:=lang.p2sh.proof_none || "尚未出现证明交易":]">-</span>
+                        </td>
                         <td class="ts">{{fmtTs(one.first_ts)}}</td>
                     </tr>
                 </table>
@@ -32,10 +44,10 @@
                      responses with degraded:true and never caches them, so
                      "index down" never masquerades as "no data yet" -->
                 <div class="empty" v-if="loaded && (!list || !list.length) && !degraded">
-                    <p>- [:=lang.p2sh.empty || "暂无 P2SH 地址记录":] -</p>
+                    <p>[:=lang.p2sh.empty || "暂无 P2SH 地址记录":]</p>
                 </div>
                 <div class="empty" v-if="loaded && degraded">
-                    <p>- [:=lang.p2sh.degraded || "索引服务暂不可用，稍后自动恢复":] -</p>
+                    <p>[:=lang.p2sh.degraded || "索引服务暂不可用，稍后自动恢复":]</p>
                 </div>
                 <!-- client-side paging: prev/next with bounds-aware button
                      states (nomore covers both total-derived maxpage and a

@@ -5,7 +5,18 @@
     // size of the first updates page actually used by the model's detail()
     // (falls back to 20 when served by an older model without the field)
     var ups_first_limit = [:= (d && d.updates && d.updates.limit) || 20 :];
+    // PH1: light on-chain contract metadata {edition_hash, exists, fns} in
+    // 'ok' mode, or null otherwise. No code hex is embedded; the browser
+    // fetches raw code lazily from /api/contract/sto on first need.
+    var sto_client = [:=sto_json:];
+    // server-language strings for client-side feedback/errors (copy feedback,
+    // fetch/decompile error notes, group names)
+    var contract_i18n = [:=ci18n_json:];
 </script>
+
+<!-- browser wasm sdk bridge (window.HacSdkBridge) is loaded lazily by
+     loadSdkBridge() (app/component/html/html.js) on the first function expand;
+     the wasm module itself is downloaded lazily by the bridge on first use -->
 
 <div id="contract" class="ppage" v-cloak>
     <div class="container">
@@ -20,7 +31,11 @@
             <h3 class="hdtt">[:=lang.contract.contract_intro || "合约概要":]</h3>
             <div class="content">
                 <div class="wbox">
-                    <p class="li">[:=lang.contract.address || "合约地址":]: <b class="addrstr">[:=address:]</b></p>
+                    <p class="li">[:=lang.contract.address || "合约地址":]:
+                        <!-- full address stays in the href/title so the global
+                             hover copy button and mobile ellipsis truncation
+                             always resolve to the complete value -->
+                        <a class="addrstr" target="_blank" title="[:=address:]" href="/address/[:=address:]">[:=address:]</a></p>
                     <p class="li">[:=lang.contract.deployer || "部署者":]:
                         [: if(v.deployer){ :]
                         <a class="addr" target="_blank" href="/address/[:=v.deployer:]">[:=v.deployer:]</a>
@@ -28,18 +43,25 @@
                         <b>-</b>
                         [: } :]
                     </p>
-                    <p class="li">[:=lang.contract.deploy_height || "部署高度":]:
+                    <p class="li">[:=lang.contract.deploy_height || "部署区块":]:
                         [: if(v.height){ :]
                         <a class="block" target="_blank" href="/block/[:=v.height:]">[:=v.height:]</a>
                         [: } else { :]
                         <b>-</b>
                         [: } :]
+                        <!-- PH1 P0-4: deploy transaction link next to the block
+                             link (body-hash txid from hascan, "0x"-prefixed;
+                             v.deploy_txid is server-validated bare hex or
+                             empty, so null renders nothing here) -->
+                        [: if(v.deploy_txid){ :]
+                        <i class="lsep">·</i><a class="txl" target="_blank" title="[:=v.deploy_txid:]" href="/tx/[:=v.deploy_txid:]">[:= v.deploy_txid.substr(0, 8) + '…' + v.deploy_txid.substr(-6) :]</a>
+                        [: } :]
                     </p>
                 </div>
                 <div class="wbox">
                     <p class="li">[:=lang.contract.nonce || "Nonce":]: <b>[:= v.nonce !== '' ? v.nonce : '-' :]</b></p>
-                    <p class="li">[:=lang.contract.code_size || "代码大小":]: <b>[:= v.code_size !== '' ? v.code_size+' '+(lang.contract.bytes || "bytes") : '-' :]</b></p>
-                    <p class="li">[:=lang.contract.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.code_size || "代码大小":]: <b>[:= v.code_size !== '' ? v.code_size+' '+(lang.contract.bytes || "字节") : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.protocol_cost || "协议销毁":]: <b>[:= v.pcost ? 'ㄜ'+v.pcost+' '+v.pcost_note : '-' :]</b></p>
                     <!-- call stats: shown only when the contract has actually
                          been main-callled (calls>0); the height links to its
                          block. lastch_html is a server-built anchor (int) -->
@@ -49,17 +71,179 @@
                 </div>
             </div>
         </div>
+        [: } else if(sto_mode == 'ok') { :]
+        <!-- hascan has no deploy record for this address (e.g. genesis-seeded
+             or foreign-chain contract) but the chain has contract state:
+             render the minimal page (address + balance + code card), not
+             not-found -->
+        <div class="pcard info">
+            <h3 class="hdtt">[:=lang.contract.contract_intro || "合约概要":]</h3>
+            <div class="content">
+                <div class="wbox">
+                    <p class="li">[:=lang.contract.address || "合约地址":]:
+                        <a class="addrstr" target="_blank" title="[:=address:]" href="/address/[:=address:]">[:=address:]</a></p>
+                    <p class="li sto_nr">[:=lang.contract.sto_no_record || "索引中无该合约的部署记录，仅显示链上状态":]</p>
+                </div>
+            </div>
+        </div>
         [: } :]
 
-        [: if(this.bls){ :]
+        <!-- A2: balance is independent of the hascan deploy row; show it
+             whenever valid and the contract is established (indexed record or
+             on-chain state exists), never on bare not-found/invalid pages -->
+        [: if(this.bls && (this.have || sto_mode == 'ok')){ :]
         <div class="pcard balance">
             <h3 class="hdtt">₿ [:=lang.contract.balance_title || "地址余额":]</h3>
             <div class="content">
                 <div class="wbox">
-                    <p class="li">[:=lang.contract.bal_hac || "HAC 余额":]: <b>ㄜ[:=toThousands(bls.hacash):]</b></p>
+                    <p class="li">[:=lang.contract.bal_hac || "HAC 余额":]: <b>ㄜ[:=toThousands(bls.hacash):] [:=hac_note:]</b></p>
                     <p class="li">[:=lang.contract.bal_sat || "BTC 余额":]: <b>[:=toThousands(bls.satoshi):]</b> SAT (satoshi)</p>
                     <p class="li">[:=lang.contract.bal_dia || "钻石数量":]: <b>[:=toThousands(bls.diamond):]</b> HACD</p>
                 </div>
+            </div>
+        </div>
+        [: } :]
+
+        <!-- PH1 phase1: on-chain contract state card. Full code UI in 'ok'
+             mode; one-line notes for "no on-chain state" (none) and service
+             degradation (na). Rendered for indexed contracts (have) and the
+             minimal sto-only page alike; skip it on bare not-found pages -->
+        [: if(sto_mode == 'ok' || this.have){ :]
+        <div class="pcard code">
+            <h3 class="hdtt">☰ [:=lang.contract.code_title || "合约代码":]</h3>
+            <div class="content">
+                [: if(sto_mode == 'na'){ :]
+                <div class="stonote">[:=lang.contract.sto_degraded || "合约状态服务暂不可用，稍后自动恢复":]</div>
+                [: } else if(sto_mode == 'none'){ :]
+                <div class="stonote">[:=lang.contract.sto_none || "该地址暂无链上合约状态":]</div>
+                [: } else { :]
+                <div class="wbox codemeta">
+                    <p class="li">[:=lang.contract.code_revision || "修订版本":]: <b>[:= stov.revision !== '' ? stov.revision : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.code_raw_size || "原始大小":]: <b>[:= stov.raw_size !== '' ? toThousands(stov.raw_size)+' '+(lang.contract.bytes || "字节") : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.code_edition_hash || "版本哈希":]:
+                        <!-- full hash kept in title (copy source + hover tooltip);
+                             display truncates to one ellipsized line on mobile -->
+                        <b class="edhash addrstr" title="[:= stov.edition_hash ? stov.edition_hash : '' :]">[:= stov.edition_hash ? stov.edition_hash : '-' :]</b></p>
+                    <!-- A3: contract state metas fields (already present in
+                         /query/contract/sto; server escaped, '-' fallback) -->
+                    <p class="li">[:=lang.contract.meta_vrsn || "元数据版本":]: <b>[:= stov.metas.vrsn !== '' ? stov.metas.vrsn : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.meta_revision || "元数据修订":]: <b>[:= stov.metas.revision !== '' ? stov.metas.revision : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.meta_mark || "标记":]: <b>[:= stov.metas.mark !== '' ? stov.metas.mark : '-' :]</b></p>
+                    <p class="li">[:=lang.contract.meta_mext || "扩展":]: <b>[:= stov.metas.mext !== '' ? stov.metas.mext : '-' :]</b></p>
+                </div>
+
+                <!-- B4: compact responsive library/inherit relationship panel
+                     (presentational only; links come from server stov) -->
+                [: if(stov.library.length || stov.inherit.length){ :]
+                <div class="relpanel">
+                    <div class="reltitle">[:=lang.contract.rel_title || "合约依赖关系":]</div>
+                    <div class="relroot">
+                        <span class="relrole">[:=lang.contract.rel_current || "当前合约":]</span>
+                        <a class="ctra" target="_blank" href="/contract/[:=address:]">[:=address:]</a>
+                    </div>
+                    <div class="relgroups">
+                        [: if(stov.library.length){ :]
+                        <div class="relgroup">
+                            <div class="relghd">[:=lang.contract.code_libraries || "依赖库":] <i>([:=stov.library.length:])</i></div>
+                            <div class="relnodes">[: for(var li=0; stov.library.length>li; li++){ var lb=stov.library[li]; :]<a class="relnode" target="_blank" href="[:=lb.h:]">[:=lb.a:]</a>[: } :]</div>
+                        </div>
+                        [: } :]
+                        [: if(stov.inherit.length){ :]
+                        <div class="relgroup">
+                            <div class="relghd">[:=lang.contract.code_inherits || "继承":] <i>([:=stov.inherit.length:])</i></div>
+                            <div class="relnodes">[: for(var ii=0; stov.inherit.length>ii; ii++){ var ib=stov.inherit[ii]; :]<a class="relnode" target="_blank" href="[:=ib.h:]">[:=ib.a:]</a>[: } :]</div>
+                        </div>
+                        [: } :]
+                    </div>
+                </div>
+                [: } :]
+
+                <!-- B1/B3/A7: filter/batch controls and on-demand decompile -->
+                [: if(stov.abst_n + stov.user_n + stov.calc_n > 0){ :]
+                <div class="codetools">
+                    <input type="text" class="ctfilter" v-model="sto_filter" placeholder="[:=lang.contract.fn_filter_placeholder || "筛选函数…":]">
+                    <select class="ctsel" v-model="sto_type">
+                        <option value="all">[:=lang.contract.fn_type_all || "全部":]</option>
+                        <option value="a">[:=lang.contract.abstcalls_title || "抽象调用":]</option>
+                        <option value="u">[:=lang.contract.userfuncs_title || "用户函数":]</option>
+                        <option value="c">[:=lang.contract.calcfuncs_title || "计算函数":]</option>
+                    </select>
+                    <label class="ctext"><input type="checkbox" v-model="sto_ext_only"> [:=lang.contract.fn_external_only || "仅外部":]</label>
+                    <button type="button" class="ctbtn" @click="fnExpandAll">[:=lang.contract.expand_all || "全部展开":]</button>
+                    <button type="button" class="ctbtn" @click="fnCollapseAll">[:=lang.contract.collapse_all || "全部收起":]</button>
+                    <button type="button" class="ctbtn" :class="{on: sto_wrap}" @click="sto_wrap=!sto_wrap"><span v-if="!sto_wrap">[:=lang.contract.wrap_lines || "自动换行":]</span><span v-else>[:=lang.contract.wrap_off || "取消换行":]</span></button>
+                </div>
+                <div class="cnomatch" v-if="fnFilterActive() && !fnVisibleTotal()">[:=lang.contract.fn_no_match || "没有匹配的函数":]</div>
+                [: } :]
+
+                [: var fn_groups = [['a', stov.abst_n, lang.contract.abstcalls_title || "Abstract Calls"], ['u', stov.user_n, lang.contract.userfuncs_title || "User Functions"], ['c', stov.calc_n, lang.contract.calcfuncs_title || "Calc Functions"]]; :]
+                [: for(var gi=0; fn_groups.length>gi; gi++){ var fg=fn_groups[gi]; if(fg[1] > 0){ :]
+                <div class="fnsec" v-if="fnVisibleCount('[:=fg[0]:]') > 0">
+                    <h4 class="fnhd">[:=fg[2]:] <i>({{ fnCountLabel('[:=fg[0]:]') }})</i></h4>
+                    <details class="cfn" v-for="f in visibleFns('[:=fg[0]:]')" :key="f._key" @toggle="fnToggle(f, $event)">
+                        <summary>
+                            <span class="fname" v-if="f.t=='a'">{{ f.name || f.sign || '-' }}</span>
+                            <span class="fname" v-else>{{ f.sign || '-' }}</span>
+                            <i class="fex" v-if="f.external">[:=lang.contract.external || "external":]</i>
+                            <i class="fpk" v-if="f.t!='a'">({{ f.params.join(', ') }}) &rarr; {{ f.output || '-' }}</i>
+                            <i class="ftn">{{ f.tn || 'unknown' }}</i>
+                            <i class="fsz">{{ f.size !== '' ? f.size : '-' }} [:=lang.contract.bytes || "字节":]</i>
+                        </summary>
+                        <div class="fbody" v-if="f.v_st !== 0">
+                            <!-- B3: code fetch loading / degraded/error / state changed -->
+                            <div class="fnote" v-if="f.v_st==5"><i>[:=lang.contract.code_loading || "加载合约代码中…":]</i></div>
+                            <div class="fnote" v-else-if="f.v_st==6">
+                                <span v-if="f.v_code_err=='degraded'">[:=lang.contract.code_fetch_degraded || "合约状态服务暂不可用，无法加载代码":]</span>
+                                <span v-else>[:=lang.contract.code_fetch_failed || "加载合约代码失败":]</span>
+                                <button type="button" class="ctbtn" @click.stop="fnRetryCode(f, $event)">[:=lang.contract.retry || "重试":]</button>
+                            </div>
+                            <div class="fnote" v-else-if="f.v_st==7">
+                                <span>[:=lang.contract.state_changed || "合约链上状态已变化，请刷新页面":]</span>
+                                <button type="button" class="ctbtn" @click.stop="fnReloadPage(f, $event)">[:=lang.contract.reload_page || "刷新页面":]</button>
+                            </div>
+                            <template v-else>
+                                <div class="fbar">
+                                    <button type="button" class="ctbtn" v-if="fnSigText(f)" @click.stop="copyFnSig(f, $event)">{{ copyLabel(f, 'sig') }}</button>
+                                    <template v-if="f.v_st==2">
+                                        <button type="button" class="ctbtn ftab" :class="{on: !f.v_show_hex}" @click.stop="fnSetHex(f, false)">[:=lang.contract.decompiled || "反编译":]</button>
+                                        <button type="button" class="ctbtn ftab" :class="{on: f.v_show_hex}" @click.stop="fnSetHex(f, true)">[:=lang.contract.raw_hex || "原始十六进制":]</button>
+                                        <button type="button" class="ctbtn" :disabled="!f.v_text" @click.stop="copyFnDecompiled(f, $event)">{{ copyLabel(f, 'dec') }}</button>
+                                        <button type="button" class="ctbtn" :disabled="!f.v_text" @click.stop="downloadFnDecompiled(f, $event)">[:=lang.contract.download_txt || "下载 .txt":]</button>
+                                    </template>
+                                    <template v-else-if="f.v_st==1">
+                                        <button type="button" class="ctbtn ftab" :class="{on: f.v_show_hex}" @click.stop="fnSetHex(f, !f.v_show_hex)">[:=lang.contract.raw_hex || "原始十六进制":]</button>
+                                        <button type="button" class="ctbtn" @click.stop="copyFnHex(f, $event)">{{ copyLabel(f, 'hex') }}</button>
+                                        <button type="button" class="ctbtn" @click.stop="downloadFnHex(f, $event)">[:=lang.contract.download_hex || "下载 .hex":]</button>
+                                    </template>
+                                    <button type="button" class="ctbtn" v-if="f.v_st==2 || f.v_st==3 || f.v_st==4" @click.stop="copyFnHex(f, $event)">{{ copyLabel(f, 'hex') }}</button>
+                                    <button type="button" class="ctbtn" v-if="f.v_st==2 || f.v_st==3 || f.v_st==4" @click.stop="downloadFnHex(f, $event)">[:=lang.contract.download_hex || "下载 .hex":]</button>
+                                </div>
+                                <template v-if="f.v_st==1">
+                                    <div class="fnote"><i>{{ fnStageText(f) }}</i></div>
+                                    <pre class="cdecode" v-if="f.v_show_hex" :class="{cwrap: sto_wrap}" v-text="fnHex(f)"></pre>
+                                </template>
+                                <template v-else-if="f.v_st==2">
+                                    <pre class="cdecode" :class="{cwrap: sto_wrap}" v-text="fnViewText(f)"></pre>
+                                    <i class="fnote" v-if="f.v_err">{{ fnErrNote(f) }}</i>
+                                    <p class="fmorebtn" v-if="f.v_next !== null">
+                                        <button type="button" class="ctbtn" :disabled="f.v_more_busy" @click.stop="fnMore(f, $event)">[:=lang.contract.load_more || "加载更多":]</button>
+                                    </p>
+                                </template>
+                                <template v-else-if="f.v_st==3">
+                                    <pre class="cdecode" :class="{cwrap: sto_wrap}" v-text="fnHex(f)"></pre>
+                                    <i class="fnote">{{ fnErrNote(f) }}</i>
+                                    <p class="fmorebtn"><button type="button" class="ctbtn" @click.stop="fnRetryDecompile(f, $event)">[:=lang.contract.retry || "重试":]</button></p>
+                                </template>
+                                <template v-else-if="f.v_st==4">
+                                    <pre class="cdecode" :class="{cwrap: sto_wrap}" v-text="fnHex(f)"></pre>
+                                    <i class="fnote">[:=lang.contract.rv64_hex_only || "RV64 机器码：仅显示原始十六进制":]</i>
+                                </template>
+                            </template>
+                        </div>
+                    </details>
+                </div>
+                [: } } :]
+                [: } :]
             </div>
         </div>
         [: } :]
@@ -74,32 +258,126 @@
                         <th><label>[:=lang.contract.updater || "更新者":]</label></th>
                         <th><label>[:=lang.contract.edit_size || "编辑大小":]</label></th>
                         <th><label>[:=lang.contract.protocol_cost || "协议销毁":]</label></th>
+                        <th><label>[:=lang.contract.upd_details || "详情":]</label></th>
                     </tr>
-                    <tr :class="{row:1,r0:i==0}" v-for="(one, i) in ups">
-                        <td><a class="block" target="_blank" :href="'/block/'+one.h">{{one.h}}</a></td>
-                        <td><a class="addr" v-if="one.u" target="_blank" :href="'/address/'+one.u">{{one.u}}</a><b v-else>-</b></td>
-                        <td class="num"><b>{{one.e}}</b> <i>[:=lang.contract.bytes || "字节":]</i></td>
-                        <td>ㄜ{{one.c}}</td>
-                    </tr>
+                    <template v-for="(one, i) in ups" :key="'up'+i">
+                        <tr :class="{row:1,r0:i==0}">
+                            <!-- height cell gains a "·"-separated tx link when the
+                                 row carries a validated update txid (one.x, null
+                                 for synthetic/unbackfilled rows = nothing extra);
+                                 initial rows are pre-validated by the viewer,
+                                 "load more" rows by upsTxid() in contract.js -->
+                            <td><a class="block" target="_blank" :href="'/block/'+one.h">{{one.h}}</a><template v-if="one.x"><i class="lsep"> · </i><a class="txl" target="_blank" :title="one.x" :href="'/tx/'+one.x">{{shortTxid(one.x)}}</a></template></td>
+                            <td><a class="addr" v-if="one.u" target="_blank" :href="'/address/'+one.u">{{one.u}}</a><b v-else>-</b></td>
+                            <td class="num"><b>{{one.e}}</b> <i>[:=lang.contract.bytes || "字节":]</i></td>
+                            <td v-html="hacComboHtml(one.c) || '-'"></td>
+                            <td class="updctl">
+                                <button type="button" class="ctbtn updbtn" v-if="one.x" :aria-expanded="one._open ? 'true' : 'false'" @click="updToggle(one, $event)">
+                                    <span v-if="one._open">[:=lang.contract.upd_hide || "收起":]</span><span v-else>[:=lang.contract.upd_details || "详情":]</span>
+                                </button>
+                                <span v-else>-</span>
+                            </td>
+                        </tr>
+                        <!-- B5-client: on-demand update changes (extra full-width
+                             row; on mobile tr/td become blocks safely) -->
+                        <tr class="upddetail" v-if="one.x && one._open">
+                            <td :colspan="5">
+                                <div class="updd">
+                                    <div class="updnote" v-if="one.ud_st==1">[:=lang.contract.upd_loading || "加载更新详情中…":]</div>
+                                    <div class="updnote" v-else-if="one.ud_st==3">
+                                        <span>[:=lang.contract.upd_error || "加载更新详情失败":]</span>
+                                        <button type="button" class="ctbtn" @click="updRetry(one, $event)">[:=lang.contract.retry || "重试":]</button>
+                                    </div>
+                                    <div class="updnote" v-else-if="one.ud_st==4">
+                                        <span>[:=lang.contract.upd_degraded || "更新详情暂不可用，请打开交易链接查看":]</span>
+                                        <a class="txl" target="_blank" :title="one.x" :href="'/tx/'+one.x">{{ shortTxid(one.x) }}</a>
+                                        <button type="button" class="ctbtn" @click="updRetry(one, $event)">[:=lang.contract.retry || "重试":]</button>
+                                    </div>
+                                    <div class="updnote" v-else-if="one.ud_st==5">[:=lang.contract.upd_not_found || "索引中未找到该更新详情":]</div>
+                                    <div v-else-if="one.ud_st==2 && one.ud_data">
+                                        <p class="updrev">[:=lang.contract.upd_revision || "修订版本":]: <b>{{ one.ud_data.revision !== '' ? one.ud_data.revision : '-' }}</b></p>
+                                        <div class="updgrp" v-if="one.ud_data.library_add.length || one.ud_data.library_replace_at.length">
+                                            <p class="updghd">[:=lang.contract.upd_library || "依赖库":]</p>
+                                            <p class="updrow" v-if="one.ud_data.library_add.length">
+                                                <span class="updlbl">[:=lang.contract.upd_added || "新增":]:</span>
+                                                <span class="updval" v-for="(it, ii) in one.ud_data.library_add" :key="'la'+ii"><a class="ctra" target="_blank" :href="ctAddrLink(it)">{{ it }}</a></span>
+                                            </p>
+                                            <p class="updrow" v-if="one.ud_data.library_replace_at.length">
+                                                <span class="updlbl">[:=lang.contract.upd_replaced || "替换":]:</span>
+                                                <span class="updval" v-for="(it, ii) in one.ud_data.library_replace_at" :key="'lr'+ii"><i class="updidx">#{{ it.idx }}</i><a class="ctra" target="_blank" :href="ctAddrLink(it.a)">{{ it.a || '-' }}</a></span>
+                                            </p>
+                                        </div>
+                                        <div class="updgrp" v-if="one.ud_data.inherit_add.length || one.ud_data.inherit_replace_at.length">
+                                            <p class="updghd">[:=lang.contract.upd_inherit || "继承":]</p>
+                                            <p class="updrow" v-if="one.ud_data.inherit_add.length">
+                                                <span class="updlbl">[:=lang.contract.upd_added || "新增":]:</span>
+                                                <span class="updval" v-for="(it, ii) in one.ud_data.inherit_add" :key="'ia'+ii"><a class="ctra" target="_blank" :href="ctAddrLink(it)">{{ it }}</a></span>
+                                            </p>
+                                            <p class="updrow" v-if="one.ud_data.inherit_replace_at.length">
+                                                <span class="updlbl">[:=lang.contract.upd_replaced || "替换":]:</span>
+                                                <span class="updval" v-for="(it, ii) in one.ud_data.inherit_replace_at" :key="'ir'+ii"><i class="updidx">#{{ it.idx }}</i><a class="ctra" target="_blank" :href="ctAddrLink(it.a)">{{ it.a || '-' }}</a></span>
+                                            </p>
+                                        </div>
+                                        <div class="updgrp" v-if="one.ud_data.abstcalls.length">
+                                            <p class="updghd">[:=lang.contract.abstcalls_title || "抽象调用":] <i>({{ one.ud_data.abstcalls.length }})</i></p>
+                                            <p class="updfns"><span class="updfn" v-for="(fn, fi) in one.ud_data.abstcalls" :key="'ua'+fi"><b>{{ fn.sign || '-' }}</b><i class="fex" v-if="fn.external">[:=lang.contract.external || "external":]</i></span></p>
+                                        </div>
+                                        <div class="updgrp" v-if="one.ud_data.userfuncs.length">
+                                            <p class="updghd">[:=lang.contract.userfuncs_title || "用户函数":] <i>({{ one.ud_data.userfuncs.length }})</i></p>
+                                            <p class="updfns"><span class="updfn" v-for="(fn, fi) in one.ud_data.userfuncs" :key="'uu'+fi"><b>{{ fn.sign || '-' }}</b><i class="fex" v-if="fn.external">[:=lang.contract.external || "external":]</i></span></p>
+                                        </div>
+                                        <div class="updgrp" v-if="one.ud_data.calcfuncs.length">
+                                            <p class="updghd">[:=lang.contract.calcfuncs_title || "计算函数":] <i>({{ one.ud_data.calcfuncs.length }})</i></p>
+                                            <p class="updfns"><span class="updfn" v-for="(fn, fi) in one.ud_data.calcfuncs" :key="'uc'+fi"><b>{{ fn.sign || '-' }}</b><i class="fex" v-if="fn.external">[:=lang.contract.external || "external":]</i></span></p>
+                                        </div>
+                                        <p class="updnote" v-if="!hasUpdChanges(one)">[:=lang.contract.upd_no_changes || "本次更新无结构变更":]</p>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </template>
                 </table>
                 <!-- empty vs degraded: the model marks indexer-unreachable
                      responses with d.updates.degraded and does not cache them -->
-                <div class="upsempty" v-if="ups && !ups.length">- [:= (d && d.updates && d.updates.degraded) ? (lang.contract.degraded || "索引服务暂不可用，稍后自动恢复") : (lang.contract.empty || "暂无更新记录") :] -</div>
-                <div class="ok" v-show="ups && ups.length && !upsifmore">- [:=lang.contract.load_ok || "加载完毕":] -</div>
+                <div class="upsempty" v-if="ups && !ups.length">[:= (d && d.updates && d.updates.degraded) ? (lang.contract.degraded || "索引服务暂不可用，稍后自动恢复") : (lang.contract.empty || "暂无更新记录") :]</div>
+                <div class="ok" v-show="ups && ups.length && !upsifmore">[:=lang.contract.load_ok || "加载完毕":]</div>
                 <div class="pmore" v-show="upsifmore">
                     <a class="button" @click="loadupdates"><span>[:=lang.contract.show_more || "查看更多":]</span></a>
                 </div>
             </div>
         </div>
+        [: } else if(sto_mode == 'ok') { :]
+        <!-- minimal sto-only page: the address card + balance/code cards above
+             are the whole page, never a not-found -->
         [: } else if(d && d.degraded) { :]
         <!-- indexer unreachable: the model degraded this query, so the page
              must not claim "not found" (it cannot know) -->
-        <div class="notfind">
-            <p>[:=lang.contract.degraded || "索引服务暂不可用，稍后自动恢复":]</p>
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.notfind || "Not Found":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.contract.degraded || "Index service temporarily unavailable, it will recover automatically":]</p>
+                <p class="hmlk"><a class="gbtn" href="/">[:=lang.common.back_home || "Back to Home":]</a></p>
+            </div>
+        </div>
+        [: } else if(sto_mode == 'na') { :]
+        <!-- A1: hascan has no deploy row AND fullnode state service is
+             degraded -> inconclusive; never claim "contract not found" -->
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.notfind || "Not Found":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.contract.sto_unavailable || "Contract state service temporarily unavailable; unable to confirm whether this address has a contract":]</p>
+                <p class="hmlk"><a class="gbtn" href="/address/[:=address:]" target="_blank">[:=lang.contract.view_address_page || "View address page":]</a> <a class="gbtn" href="/">[:=lang.common.back_home || "Back to Home":]</a></p>
+            </div>
         </div>
         [: } else { :]
-        <div class="notfind">
-            <p>[:=lang.contract.not_found || "未找到该合约":]</p>
+        <!-- have=false, sto_mode=none (fullnode said exists:false) and the
+             index was not degraded: definitive not-found -->
+        <div class="pcard errcard">
+            <h3 class="hdtt">⚠ [:=lang.common.notfind || "Not Found":]</h3>
+            <div class="content">
+                <p class="emsg">[:=lang.contract.not_found || "Contract not found":]</p>
+                <p class="hmlk"><a class="gbtn" href="/">[:=lang.common.back_home || "Back to Home":]</a></p>
+            </div>
         </div>
         [: } :]
     </div>

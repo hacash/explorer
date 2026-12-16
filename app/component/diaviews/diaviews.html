@@ -10,7 +10,7 @@
 
 
 <div class="dvhipck">
-    <div class="btns" title="Toggle HACD visualization standard">
+    <div class="btns" title="[:=lang.diaviews.dvhip_tip || "Toggle HACD visualization standard":]">
         <a dvhip="5" class="hipit h5 f [:=(!this.dvhip || this.dvhip==5)?'active':'':]">HIP-5</a>
         <a dvhip="8" class="hipit h8   [:=this.dvhip==8?'active':'':]">HIP-8</a>
         <a dvhip="9" class="hipit h9 e [:=this.dvhip==9?'active':'':]">HIP-9</a>
@@ -26,12 +26,12 @@
 
 [: if(this.dianames && this.diamonds && this.diamonds.length>0){ :]
 
-    <div style="word-break: break-all;line-height: 20px;display: block;float: none;padding: 20px;color: #666;">[:=(lang.diaviews.view_n || "View {n} diamonds:").replace("{n}", diamonds.length):] [:=dianames:]</div>
+    <div class="namesline">[:=(lang.diaviews.view_n || "View {n} diamonds:").replace("{n}", diamonds.length):] [:=dianames:]</div>
 
-    <div class="list" >[:for(var i in diamonds){ var one=diamonds[i]; :]<a 
+    <div class="list" >[:for(var i in diamonds){ var one=diamonds[i]; :]<a
         class="diaitem" href="/diamond/[:=one.name:]" target="_blank">
             <div class="svg" lgene="[:=one.life_gene:]" dianm="[:=one.name:]"></div>
-            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>[:=lang.diaviews.fee || "fee":]: [:=one.bid_fee:]</span>[:}:]</div>[:}:]
+            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>[:=lang.diaviews.fee || "Bid fee":]: ㄜ[:=toThousands(one.bid_fee):] [:=one.bid_fee_note:]</span>[:}:]</div>[:}:]
     </a>[:}:]</div>
 
 [: }else{ :]
@@ -58,7 +58,7 @@
     <div class="list" >[:for(var i in diamonds){ var one=diamonds[i]; :]<a 
         class="diaitem" href="/diamond/[:=one.name:]" target="_blank">
             <div class="svg" lgene="[:=one.life_gene:]" dianm="[:=one.name:]"></div>
-            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>[:=lang.diaviews.fee || "fee":]: ㄜ[:=toThousands(one.bid_fee):]</span>[:}:]</div>[:}:]
+            [:if(this.show_info){:]<div class="info"><b>[:=one.name:]</b><span>#[:=one.number:]</span>[:if(this.show_fee){:]<br/><span>[:=lang.diaviews.fee || "Bid fee":]: ㄜ[:=toThousands(one.bid_fee):] [:=one.bid_fee_note:]</span>[:}:]</div>[:}:]
     </a>[:}:]</div>
 
 

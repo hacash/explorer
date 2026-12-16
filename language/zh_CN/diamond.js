@@ -5,7 +5,6 @@ module.exports = {
 
     value: "字面值",
     number: "号码值",
-    source_hash: "资源哈希",
     block_height: "产生区块高度",
     born_block: "产生区块",
     bid: "竞价",
@@ -23,13 +22,13 @@ module.exports = {
     visual_hip8: "HIP-8 展示",
     visual_hip9: "HIP-9 展示",
     showbigimg: "查看钻石高清大图",
-    downloadsvg: "下载SVG格式矢量高清图片",
+    downloadsvg: "下载 SVG 矢量图",
     playlifegame: "开始生命游戏",
 
-    cdttl: "元数据卡:",
-    cdtip: "如果您需要集中查看HACD的各种特性和信息，上面是一张可用的元数据卡。",
+    cdttl: "元数据卡",
+    cdtip: "集中展示 HACD 的各项特性与信息。",
 
-    notfind: "对不起，钻石暂不存在",
+    notfind: "未找到该钻石",
 
 
 }

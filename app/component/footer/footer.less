@@ -2,10 +2,32 @@
 #footer{
     margin-top: 50px;
     // border-top: 1px solid #ddd;
-    background-color: #3c78c2;
+    background-color: var(--brand-bg);
+    // brand-blue bar (both themes): all footer text stays at or near pure
+    // white so it keeps >= 4.5:1; hierarchy comes from size/padding, not
+    // from translucent white (0.6~0.8 alpha whites failed contrast)
+    .flinks{
+        text-align: center;
+        padding: 10px 10px 0;
+        color: #ffffff;
+        .sep{
+            color: #ffffff;
+            padding: 0 4px;
+        }
+        a{
+            display: inline-block;
+            padding: 2px 4px;
+            color: #ffffff;
+            font-size: 12px;
+        }
+        a:hover{
+            color: #ffffff;
+            text-decoration: underline;
+        }
+    }
     .lang {
         background-color: #00000022;
-        color: #ffffff66;
+        color: #ffffff;
         .container{
             text-align: center;
             padding-top: 0;
@@ -14,16 +36,17 @@
         a {
             display: inline-block;
             padding: 3px 5px;
-            color: #ffffff99;
+            color: #ffffff;
             cursor: pointer;
         }
         a:hover {
             color: #ffffff;
+            text-decoration: underline;
             cursor: pointer;
         }
     }
     .cprt{
-        // 
+        //
         color: #fff;
         padding: 10px;
         text-align: center;

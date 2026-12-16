@@ -9,4 +9,6 @@ module.exports = {
 
     back_home: "返回首页",
 
+    help_link: "搜索指南",
+
 }

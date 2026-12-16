@@ -4,15 +4,25 @@
 
     a{
         word-break: break-all;
-        // color: deepskyblue;
-        color: #3c78c2;
+        color: var(--link, #3c78c2);
     }
     a:hover{
         text-decoration: underline;
     }
 
+    // miner-supplied coinbase message (escaped at the data exit): attention
+    // tone in both themes, faint when the block carries no message
+    .cmsg{
+        color: var(--warn, #8a6122);
+        word-break: break-all;
+        &.empty{
+            color: var(--txt-faint, #999);
+        }
+    }
+
     // A5 height-jump bar under the breadcrumb; wraps on narrow screens,
-    // theme via the shared :root/body.dark tokens.
+    // theme via the shared :root/body.dark tokens. The input fills its row
+    // (shared form contract) instead of stopping at a fixed width.
     .jumpbar{
         display: flex;
         flex-wrap: wrap;
@@ -21,9 +31,8 @@
         margin: 8px 0 0 14px;
         .jinput{
             flex: 1 1 220px;
-            width: 260px;
+            width: auto;
             min-width: 0;
-            max-width: 420px;
             box-sizing: border-box;
             padding: 8px 10px;
             border: 1px solid var(--ln, #aaaaaa66);
@@ -46,29 +55,28 @@
     .info{
         .row{
             display: block;
-            // background: #996;
             padding: 10px 0;
             label{
                 display: inline-block;
                 width: 120px;
                 padding-right: 20px;
-                color: #aaa;
+                color: var(--txt-sub, #666);
                 font-size: 13px;
                 text-align: right;
             }
             b{
                 display: inline;
                 font-size: 15px;
-                color: #333;
+                color: var(--txt-main, #333);
             }
             b.hx{
-                color: darkseagreen;
+                color: var(--txt-dim, #888);
                 font-size: 12px;
                 word-break: break-all;
             }
             i.time{
                 font-size: 15px;
-                color: #996;
+                color: var(--hdtt-tx, #996);
             }
             a.addr {
                 font-size: 14px;
@@ -131,22 +139,32 @@
     .trslist{
         .row{
             display: block;
-            // background: #996;
             padding: 5px 0;
+            // tx index chip: shared token chip look (white-on-#bbb failed both
+            // themes badly); same recipe as the summary chips below
             label{
-                background: #bbb;
+                background: var(--bg-soft, #eee);
+                border: 1px solid var(--ln-weak, #88888844);
                 border-radius: 4px;
-                padding: 0 5px;
-                color: #fff;
+                padding: 0 6px;
+                color: var(--txt-sub, #666);
                 margin-right: 10px;
             }
             b{
-                color: #999;
+                color: var(--txt-dim, #888);
                 word-break: break-all;
             }
 
         }
 
+    }
+
+    // not-found card: the message paragraph has no other color rule and used
+    // to inherit UA black (invisible on the dark card surface)
+    .errcard{
+        .emsg{
+            color: var(--txt-main, #333);
+        }
     }
 
 }

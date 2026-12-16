@@ -31,13 +31,13 @@
                 color: var(--txt-main, #333);
             }
             b.hx{
-                color: darkseagreen;
+                color: var(--txt-dim, #888);
                 font-size: 12px;
                 word-break: break-all;
             }
             i.time{
                 font-size: 15px;
-                color: #996;
+                color: var(--hdtt-tx, #996);
             }
         }
 
@@ -51,10 +51,11 @@
 
     .actions{
         .kind{
-            color: #996;
+            color: var(--hdtt-tx, #996);
+            font-size: 12px;
         }
         .other{
-            color: #999;
+            color: var(--txt-dim, #888);
         }
         .row{
             label {
@@ -75,13 +76,156 @@
             .dias a {
                 margin-right: 4px;
             }
-            i.desc {
+            // two-layer action layout: localized kind tag (secondary) with the
+            // protocol description as the primary main line
+            p.aline{
                 display: block;
+            }
+            .astrole{
+                display: inline-block;
+                margin-left: 6px;
+                padding: 0 6px;
+                font-size: 11px;
+                font-style: normal;
+                color: var(--accent, #33728a);
+                border: 1px solid var(--ln-weak, #00000018);
+                border-radius: 3px;
+            }
+            i.desc {
+                display: inline;
                 margin-left: 8px;
-                color: var(--txt-dim, #999);
-                font-size: 12px;
+                color: var(--txt-main, #333);
+                font-size: 13px;
                 font-style: normal;
                 word-break: break-all;
+            }
+            // collapsible structured details (native details/summary, no JS)
+            details.afld{
+                display: block;
+                margin: 4px 0 0 26px;
+                summary{
+                    display: inline-block;
+                    cursor: pointer;
+                    color: var(--txt-faint, #aaa);
+                    font-size: 12px;
+                    user-select: none;
+                    &::marker{
+                        color: var(--txt-faint, #aaa);
+                    }
+                    &:hover{
+                        color: var(--txt-main, #333);
+                    }
+                }
+                &[open] summary{
+                    margin-bottom: 2px;
+                }
+                p.frow{
+                    display: block;
+                    padding: 5px 0;
+                    label{
+                        padding-left: 20px;
+                        padding-right: 10px;
+                    }
+                }
+                // lazy-decompile areas: per-function list + main/lockbox code;
+                // the wasm sdk bridge only loads when the user expands one
+                div.cfuncs{
+                    display: block;
+                    margin: 6px 0 2px 20px;
+                    p.chd{
+                        margin: 2px 0;
+                        font-size: 12px;
+                        color: var(--txt-faint, #aaa);
+                        i{
+                            font-style: normal;
+                        }
+                    }
+                }
+                details.cexp{
+                    display: block;
+                    margin: 2px 0 2px 20px;
+                    summary{
+                        display: inline-block;
+                        cursor: pointer;
+                        color: var(--txt-faint, #aaa);
+                        font-size: 12px;
+                        user-select: none;
+                        &::marker{
+                            color: var(--txt-faint, #aaa);
+                        }
+                        &:hover{
+                            color: var(--txt-main, #333);
+                        }
+                        i.fg{
+                            display: inline-block;
+                            margin-right: 6px;
+                            padding: 0 5px;
+                            font-size: 10px;
+                            font-style: normal;
+                            color: var(--accent, #33728a);
+                            border: 1px solid var(--ln-weak, #00000018);
+                            border-radius: 3px;
+                        }
+                        b.fsel{
+                            display: inline;
+                            font-size: 12px;
+                            font-weight: normal;
+                            color: var(--txt-main, #333);
+                            word-break: break-all;
+                        }
+                        i.fext{
+                            display: inline;
+                            margin-left: 6px;
+                            font-size: 10px;
+                            font-style: normal;
+                            color: var(--txt-faint, #aaa);
+                        }
+                        span.cmeta{
+                            display: inline-block;
+                            margin-left: 8px;
+                            font-size: 10px;
+                            color: var(--txt-faint, #aaa);
+                        }
+                    }
+                    &[open] summary{
+                        margin-bottom: 4px;
+                    }
+                    div.cbody{
+                        display: block;
+                        pre.cpre{
+                            display: block;
+                            margin: 2px 0;
+                            padding: 8px 10px;
+                            max-height: 480px;
+                            overflow: auto;
+                            font-size: 12px;
+                            line-height: 1.5;
+                            color: var(--txt-main, #333);
+                            background: var(--bg-soft, #00000008);
+                            border: 1px solid var(--ln-weak, #00000018);
+                            border-radius: 4px;
+                            white-space: pre-wrap;
+                            word-break: break-all;
+                        }
+                        div.cfoot{
+                            display: block;
+                            font-size: 12px;
+                            &.cload, &.cdegr{
+                                color: var(--txt-faint, #aaa);
+                            }
+                            a.cmore{
+                                font-size: 12px;
+                            }
+                            a.cretry{
+                                font-size: 12px;
+                                margin-left: 4px;
+                            }
+                        }
+                    }
+                }
+                details.cmain{
+                    margin-left: 20px;
+                }
             }
         }
         // nested AST child actions
@@ -92,6 +236,14 @@
             .kind{
                 opacity: 0.75;
             }
+        }
+    }
+
+    // not-found card: the message paragraph has no other color rule and used
+    // to inherit UA black (invisible on the dark card surface)
+    .errcard{
+        .emsg{
+            color: var(--txt-main, #333);
         }
     }
 

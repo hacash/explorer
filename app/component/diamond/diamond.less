@@ -280,8 +280,7 @@
 
     a{
         word-break: break-all;
-        // color: deepskyblue;
-        color: #3c78c2;
+        color: var(--link);
     }
     a:hover{
         text-decoration: underline;
@@ -299,9 +298,9 @@
             padding: 10px 0;
             label{
                 display: inline-block;
-                width: 130px;
+                width: 140px;
                 padding-right: 20px;
-                color: #aaa;
+                color: var(--txt-dim);
                 font-size: 13px;
                 text-align: right;
             }
@@ -311,48 +310,48 @@
             b{
                 display: inline;
                 font-size: 15px;
-                color: #333;
+                color: var(--txt-main);
             }
             b.hx{
-                color: darkseagreen;
+                color: var(--txt-dim);
                 font-size: 12px;
                 word-break: break-all;
             }
             b.name{
                 display: inline-block;
-                height: 16px; 
+                height: 28px;
                 line-height: 18px;
                 padding: 4px 4px 4px 10px;
-                background-color: aliceblue;
-                color: darkcyan;
+                background-color: var(--bg-soft);
+                color: var(--accent);
                 font-weight: bold;
                 font-size: 16px;
                 letter-spacing: 6px;
                 border-radius: 6px;
-                border: 2px solid darkcyan;
+                border: 2px solid var(--accent);
                 font-family: monospace;
                 vertical-align: middle;
-                // text-shadow: -1px -1px 1px rgba(0,0,0,0.4);
-                background: linear-gradient(to right, aliceblue 50%, #d5e7f3 0);     
-                background-size: 8px 100%;
             }
             b.number{
                 letter-spacing: 2px;
-                color: peru;
+                color: var(--warn);
                 display: inline-block;
-                border-bottom: 1px peru solid;
-                border-top: 1px peru solid;
+                border-bottom: 1px var(--warn) solid;
+                border-top: 1px var(--warn) solid;
                 padding-left: 3px;
             }
             b.ins {
-                color: #000;
+                color: var(--txt-main);
             }
             b.amt {
-                color: cadetblue;
+                color: var(--accent);
             }
             i.time{
                 font-size: 15px;
-                color: #996;
+                color: var(--txt-dim);
+            }
+            i.none{
+                color: var(--txt-faint);
             }
         }
 
@@ -366,20 +365,26 @@
     
     .actions{
         .kind{
-            color: #996;
+            color: var(--hdtt-tx);
         }
         .other{
-            color: #999;
+            color: var(--txt-faint);
         }
     }
 
     #diaimg {
         text-align: center;
+        // drawing libs emit fixed-size svg tags; CSS scales them to the card
+        svg {
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
     }
 
     .diaitem {
         display: inline-block;
-        border: 1px solid #88888844;
+        border: 1px solid var(--ln-weak);
     }
 
     #showbigimg .diaitem {
@@ -391,12 +396,12 @@
         position: relative;
         top: -40px;
         b.n1 {
-            color: cadetblue;
+            color: var(--accent);
             font-weight: bold;
             font-size: 30px;
         }
         span.n2 {
-            color: #aaa;
+            color: var(--txt-faint);
             font-size: 30px;
             margin-left: 20px;
         }
@@ -405,11 +410,24 @@
     .dnnv.top{
         top: 50px;
         span {
-            color: #e6e6e6;
+            color: var(--txt-faint);
             font-weight: bold;
             font-size: 34px;
             margin-left: 0px;
         }
+    }
+
+    // the gold browsertip panel is themed by header.less (--warn text on
+    // translucent gold); --link on that fill misses 4.5 — use main text
+    .browsertip a {
+        color: var(--txt-main);
+        text-decoration: underline;
+    }
+
+    // errcard message: bare <p> inherits UA black (invisible on the dark
+    // card surface) — html.less has no base text color for card content
+    .errcard .emsg {
+        color: var(--txt-main);
     }
 
 }
@@ -421,12 +439,11 @@
         position: relative;
         margin-top: 5px;
         top: -22px;
-        // background: #0001;
-        background-image: linear-gradient(to right, #9993, #0000);
+        background-image: linear-gradient(to right, var(--bg-soft), transparent);
         display: flex;
     }
     li:hover {
-        background: #9993;
+        background: var(--bg-soft);
     }
     i,b {
         padding: 5px;
@@ -434,14 +451,14 @@
         line-height: 20px;
     }
     i {
-        background-color: #9993;
-        color: #fff;
+        background-color: var(--bg-soft);
+        color: var(--txt-sub);
         font-weight: bold;
     }
     b {
         flex: 1;
         text-decoration: none;
-        color: #000;
+        color: var(--txt-main);
     }
 }
 
@@ -450,15 +467,15 @@
     text-align: center;
     b {
         display: inline-block;
-        color: slategray !important; 
-        border: 1px solid slategray;
+        color: var(--txt-sub) !important;
+        border: 1px solid var(--ln-strong);
         padding: 8px 12px;
         font-weight: bold;
         border-radius: 4px;
     }
     b:hover {
-        color: #3c78c2;
-        border-color: #3c78c2;
+        color: var(--link);
+        border-color: var(--link);
         cursor: pointer;
     }
 }
@@ -481,23 +498,27 @@
 
 #hip8img {
     display: block;
-    width: 800px;
+    width: 100%;
+    max-width: 800px;
     margin: auto;
     svg {
-        width: 800px;
-        height: 800px;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
     }
 }
 
 #hip9img {
     display: block;
-    width: 720px;
+    width: 100%;
+    max-width: 720px;
     padding-top: 24px;
     margin: auto;
     svg {
         transition: all 1s;
-        width: 720px;
-        height: 720px;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
     }
     &.plrd {
         padding: 24px;
@@ -518,8 +539,8 @@
         margin: 20px auto 40px;
         padding: 10px 0;
         max-width: 768px;
-        color: darkgreen;
-        background: #66999933;
+        color: var(--good);
+        background: var(--bg-soft);
         opacity: 0;
     }
     .lgcvs {
@@ -557,14 +578,7 @@
 }
 
 .cdtip {
-    margin: 20px; text-align: center; color: #666; font-size: 18px;
-}
-
-.dark {
-    #inswrap li b.ins {
-        color: #fff !important;
-    }
-    
+    margin: 20px; text-align: center; color: var(--txt-dim); font-size: 18px;
 }
 
 @media screen and (max-width: @mobile_width)  {
@@ -593,24 +607,29 @@
     .pcard {
         .row {
             label {
-                // display: block !important;
+                display: block;
+                width: auto;
+                padding-right: 0;
+                text-align: left;
             }
         }
     }
 }
 
-.diapicwrap {
-
-    zoom: 0.5;
-
+// svg containers scale with the card instead of the old zoom hacks
+.diapicwrap .dnnv {
+    b.n1 {
+        font-size: 22px;
+    }
+    span.n2 {
+        font-size: 22px;
+    }
 }
 
-#hip8img {
-    zoom: 0.4;
-}
-
-.hip9wrap {
-    zoom: 0.4;
+.dnnv.top {
+    span {
+        font-size: 24px;
+    }
 }
 
 }

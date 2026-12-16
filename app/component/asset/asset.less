@@ -36,14 +36,16 @@
         }
     }
 
-    .notfind{
-        display: block;
-        margin: 40px;
-        padding: 40px;
-        text-align: center;
-        border: 1px dashed var(--ln, #bbb);
-        p{
-            color: var(--hdtt-tx, #996);
+    // not-found card (same .pcard.errcard pattern as the other detail pages);
+    // emsg message text keeps the readable token color on the dark card
+    .errcard{
+        margin: 40px 0;
+        .content{
+            padding: 40px;
+            text-align: center;
+        }
+        .emsg{
+            color: var(--txt-main);
             font-size: 20px;
         }
     }

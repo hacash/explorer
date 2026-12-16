@@ -4,7 +4,7 @@ const fullnode = koappx.model('fullnode');
 const hascan = koappx.model('hascan');
 
 const number = koappx.util('number');
-
+const amount = koappx.util('amount');
 
 function escapeHtml(v) {
     return (v === undefined || v === null ? '' : v + '')
@@ -35,7 +35,7 @@ function summaryChips(s) {
 
     put('sum_txs', fmt(s.txs));  // fixed chip, always visible
     let hac = decstr(s.hac);
-    if(hac && num(hac) > 0) put('sum_hac', 'ㄜ' + hac, true);
+    if(hac && num(hac) > 0) put('sum_hac', hac + ' HAC', true);
     if(num(s.sat) > 0) put('sum_sat', fmt(s.sat) + ' SAT', true);
     if(num(s.hacd) > 0) put('sum_hacd', fmt(s.hacd));
     if(num(s.asset_transfer) > 0) put('sum_asset_trs', fmt(s.asset_transfer));
@@ -59,7 +59,7 @@ function summaryChips(s) {
     if(num(s.msg) > 0) put('sum_msg', fmt(s.msg));
     if(num(s.other) > 0) put('sum_other', fmt(s.other));
     let fee = decstr(s.fee);
-    if(fee && num(fee) > 0) put('sum_fee', 'ㄜ' + fee, true);
+    if(fee && num(fee) > 0) put('sum_fee', fee + ' HAC', true);
     return chips;
 }
 
@@ -127,7 +127,12 @@ exports.datas = async function(cnf, ctx)
         return null;
     });
 
-    let block_intro = await fullnode.query('block/intro', qps);
+    // upstream unavailable (connection error / timeout / non-json) degrades
+    // to null so the page renders its not-found UI with HTTP 200, never a 500
+    let block_intro = await fullnode.query('block/intro', qps).catch(e => {
+        console.log('[block] fullnode intro unavailable, not-found fallback:', e && e.message || e)
+        return null
+    });
     if(!block_intro || !block_intro.height) {
         block_intro = null // not find
     }else if(block_intro.message) {
@@ -171,6 +176,9 @@ exports.datas = async function(cnf, ctx)
         title: blkid_esc + " - Block",
         toThousands: number.toThousands,
         block_intro: block_intro,
+        // PH1-25: unified combo form "ㄜ<m>:<u> (<dec>)" for the reward
+        // (wire "8:248", raw 1e-8 mantissa int, or decimal; grouped mantissa)
+        reward_combo: block_intro ? amount.comboHtml(block_intro.reward) : '',
         summary: summary,
         // a summary without txs violates the endpoint contract; no card then
         sumchips: (summary && summary.txs !== undefined) ? summaryChips(summary) : null,

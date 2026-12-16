@@ -73,11 +73,17 @@ async function queryRecentBlocks() {
 
     for(let i in blocks) {
         let li = blocks[i];
+        // defensive: a malformed/partial row from an odd node response must
+        // not throw here (this also runs on a timer; a throw would kill the
+        // periodic refresh and break every /api/block/recents call)
+        if(!li || typeof li != 'object' || !li.hash) {
+            continue
+        }
         blocks[i].msg = li.message
-        blocks[i].miner = li.miner.substring(0, 9)+'...'
+        blocks[i].miner = (li.miner || '').substring(0, 9)+'...'
         blocks[i].display_time = li.arrive || li.time
-        blocks[i].hx = li.hash.substring(26, 32)
-        blocks[i].prev = li.prev.substring(26, 32)
+        blocks[i].hx = (li.hash || '').substring(26, 32)
+        blocks[i].prev = (li.prev || '').substring(26, 32)
         delete blocks[i].time
         delete blocks[i].txs
         delete blocks[i].reward
@@ -180,6 +186,8 @@ async function queryRecentBlocks() {
 setInterval(queryRecentBlocks, 1000*17)
 
 
+let pending_recent_blocks = null
+
 exports.get_recent_blocks = async function(clean_cache){
     if(clean_cache){
         recentblockscahce = [] // clear cache
@@ -187,7 +195,16 @@ exports.get_recent_blocks = async function(clean_cache){
     if(recentblockscahce.length){
         return recentblockscahce // return cache
     }
-    return await queryRecentBlocks()
+    // in-flight dedup: a cold-cache burst of homepage views shares one
+    // upstream query (and one tree rebuild) instead of racing in N copies
+    if(!pending_recent_blocks) {
+        pending_recent_blocks = queryRecentBlocks()
+    }
+    try {
+        return await pending_recent_blocks
+    } finally {
+        pending_recent_blocks = null
+    }
 }
 
 

@@ -1,7 +1,7 @@
 module.exports = {
 
     asset_title: "Asset",
-    asset_intro: "Asset Intro",
+    asset_intro: "Asset summary",
 
     serial: "Serial",
     ticket: "Ticket",
@@ -10,9 +10,11 @@ module.exports = {
     supply: "Supply",
     supply_from_chain: "(on-chain)",
     issuer: "Issuer",
-    issue_height: "Issue Height",
-    protocol_cost: "Protocol Cost",
+    issue_height: "Issue height",
+    protocol_cost: "Protocol burn",
     chain_meta: "On-chain metadata",
+    meta_yes: "Yes",
+    meta_no: "No",
 
     not_found: "Asset not found",
 
