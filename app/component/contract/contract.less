@@ -691,3 +691,98 @@
 }
 
 }
+
+
+// ---------------------------------------------------------------------------
+// HIP-20 holdings card with the issuer-balance note: same rule as the address
+// page — a HIP-20 asset is issued once and the full initial supply lands on
+// the issuer, so a self-issued row's raw balance gets the muted explanation
+// under the amount. Theme variables only; appended block keeps the rules
+// above untouched.
+// ---------------------------------------------------------------------------
+
+#contract{
+
+    .assets{
+        .datas{
+            width: 100%;
+            // balance column right-aligned like the address page's assets
+            // table, so the issuer note block (margin-left:auto) sits
+            // directly below the number
+            th:last-child{
+                text-align: right;
+            }
+            td.amt{
+                text-align: right;
+                b{
+                    font-size: 15px;
+                }
+            }
+            .ticket{
+                font-style: normal;
+                color: var(--txt-faint, #999);
+            }
+            .serial{
+                color: var(--link, cadetblue);
+                &:hover{
+                    text-decoration: underline;
+                }
+            }
+            .aname{
+                word-break: break-all;
+            }
+            // self-issued balance note: small muted text under the amount;
+            // overrides the table's inherited break-all/centering so English
+            // sentences wrap at word boundaries, left-aligned
+            .inote{
+                display: block;
+                max-width: 320px;
+                margin-left: auto;
+                font-size: 11px;
+                line-height: 17px;
+                color: var(--txt-faint, #999);
+                padding-top: 3px;
+                text-align: left;
+                word-break: normal;
+                overflow-wrap: break-word;
+                .ilnk{
+                    color: var(--link, cadetblue);
+                    &:hover{
+                        text-decoration: underline;
+                    }
+                }
+            }
+        }
+    }
+
+}
+
+
+@media screen and (max-width: @mobile_width)  {
+
+#contract{
+    .assets{
+        .content {
+            table, tr, td {
+                display: block;
+            }
+            th{
+                display: none;
+            }
+            td{
+                border: none;
+                b {
+                    margin: 0;
+                }
+            }
+            td.amt {
+                text-align: left;
+            }
+            .inote{
+                max-width: none;
+            }
+        }
+    }
+}
+
+}

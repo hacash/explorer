@@ -6,6 +6,9 @@ module.exports = {
     tag_contract: "合约",
     tag_scriptmh: "ScriptMH (P2SH)",
     scriptmh_hint: `这是一个 ScriptMH (P2SH) 脚本地址，由链上 P2SHScriptProve 交易证明。<a href="/p2sh">查看 P2SH 脚本列表 →</a>`,
+    // 合约格式地址（版本字节 1）地址页顶部的切换入口：不做自动跳转，
+    // 地址页的余额/转账/持仓照常可用，由读者自行选择查看维度
+    switch_contract: "切换到合约页",
 
     addr_copy: "复制地址",
     addr_copied: "已复制",
@@ -42,6 +45,15 @@ module.exports = {
     asset_name: "资产",
     asset_amount: "余额",
     asset_serial: "序号",
+
+    // 发行方余额注释（HIP-20 一次性发行）：当前地址即该资产的发行方时，
+    // 显示在余额下方的小字说明；contract 变体的 {link} 由客户端替换为
+    // 「查看合约代码」锚链接
+    asset_issuer_note_contract: "该资产由本合约地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额由合约代码控制，一般不会自由流通。{link}",
+    asset_issuer_note_script: "该资产由本脚本地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额由脚本控制，一般不会自由流通。",
+    asset_issuer_note_normal: "该资产由本地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额可能尚未流通，流通情况请查阅发行方公告。",
+    asset_issuer_view_code: "查看合约代码",
+
     contract_title: "合约",
     contract_nonce: "Nonce",
     contract_code_size: "代码大小",

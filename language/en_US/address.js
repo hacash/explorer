@@ -6,6 +6,10 @@ module.exports = {
     tag_contract: "Contract",
     tag_scriptmh: "ScriptMH (P2SH)",
     scriptmh_hint: `This is a ScriptMH (P2SH) script address, proven on chain by a P2SHScriptProve transaction. <a href="/p2sh">View the P2SH script list →</a>`,
+    // Top switch entry on the address page for contract-format addresses
+    // (version byte 1): no auto-redirect — the address page keeps its
+    // balance/transfers/holdings and the reader picks the view
+    switch_contract: "Open contract page",
 
     addr_copy: "Copy address",
     addr_copied: "Copied",
@@ -42,6 +46,16 @@ module.exports = {
     asset_name: "Asset",
     asset_amount: "Balance",
     asset_serial: "Serial",
+
+    // Issuer-balance notes (HIP-20 one-time issuance): shown as muted small
+    // text under the balance when the viewed address is the asset's issuer;
+    // {link} in the contract variant is replaced client-side with the
+    // contract-code anchor
+    asset_issuer_note_contract: "This asset was first issued by this contract address: a HIP-20 asset is issued only once, and the full initial supply is credited to the issuer at the issuance height. This balance is under contract control and generally does not circulate freely. {link}",
+    asset_issuer_note_script: "This asset was first issued by this script address: a HIP-20 asset is issued only once, and the full initial supply is credited to the issuer at the issuance height. This balance is script-controlled and generally does not circulate freely.",
+    asset_issuer_note_normal: "This asset was first issued by this address: a HIP-20 asset is issued only once, and the full initial supply is credited to the issuer at the issuance height. This balance may never have circulated — check the issuer's announcements for details.",
+    asset_issuer_view_code: "View contract code",
+
     contract_title: "Contract",
     contract_nonce: "Nonce",
     contract_code_size: "Code size",

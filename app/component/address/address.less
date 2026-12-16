@@ -16,6 +16,28 @@
         font-weight: normal;
         vertical-align: middle;
     }
+    // top switch chip for contract-format addresses (version byte 1): jumps
+    // to /contract/<addr>. Deterministic — decoded from the URL param only,
+    // independent of the hascan/sto probes that drive the cards below.
+    .ctgo{
+        display: inline-block;
+        margin-left: 8px;
+        padding: 1px 7px;
+        border-radius: 3px;
+        border: 1px solid var(--ln-weak, #88888844);
+        color: var(--link, cadetblue);
+        font-size: 11px;
+        font-weight: normal;
+        vertical-align: middle;
+        i{
+            font-style: normal;
+            padding-left: 2px;
+        }
+        &:hover{
+            background-color: var(--bg-hover, #99999922);
+            text-decoration: none;
+        }
+    }
     // explicit copy chip next to the address in the crumb (touch-friendly
     // twin of the shared hover .copybtn); ok state after a successful copy
     .cpaddr{
@@ -125,6 +147,31 @@
                 color: var(--link, cadetblue);
                 &:hover{
                     text-decoration: underline;
+                }
+            }
+            // self-issued balance note: small muted text under the amount
+            // (HIP-20 one-time issuance — issuer balances are not circulating
+            // supply); only theme variables so both light/dark read fine.
+            // Overrides the table's inherited break-all/centering: English
+            // sentences must wrap at word boundaries, left-aligned. The block
+            // hugs the cell's right edge (margin-left:auto) so it sits
+            // directly below the right-aligned balance number.
+            .inote{
+                display: block;
+                max-width: 320px;
+                margin-left: auto;
+                font-size: 11px;
+                line-height: 17px;
+                color: var(--txt-faint, #999);
+                padding-top: 3px;
+                text-align: left;
+                word-break: normal;
+                overflow-wrap: break-word;
+                .ilnk{
+                    color: var(--link, cadetblue);
+                    &:hover{
+                        text-decoration: underline;
+                    }
                 }
             }
         }

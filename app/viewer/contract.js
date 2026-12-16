@@ -1,6 +1,7 @@
 
 const fullnode = koappx.model('fullnode');
 const contractsto = koappx.model('contractsto');
+const hascan = koappx.model('hascan');
 
 const number = koappx.util('number');
 const amount = koappx.util('amount');
@@ -84,6 +85,25 @@ function b58checkDecode(s) {
 function addrHref(a) {
     let p = b58checkDecode(a)
     return (p && p[0] === 1) ? '/contract/' + a : '/address/' + a
+}
+
+// non-negative integer (number or digit string) -> normalized decimal string;
+// '' when malformed (same contract as the address viewer's uintText)
+function uintTextLocal(v) {
+    if(typeof v == 'number') {
+        if(!isFinite(v) || v < 0 || v % 1 !== 0) {
+            return ''
+        }
+        let s = v + ''
+        return /^\d+$/.test(s) ? s : ''
+    }
+    if(typeof v == 'string') {
+        let s = v.trim()
+        if(/^\d+$/.test(s)) {
+            return s.replace(/^0+(?=\d)/, '')
+        }
+    }
+    return ''
 }
 
 // hascan deploy/update txid ("0x"-prefixed 64-hex body hash, the same form
@@ -246,9 +266,11 @@ exports.datas = async function(cnf, ctx)
             console.log('[contract] detail unavailable, empty fallback:', e && e.message || e)
             return {}
         })
-        // optional balance summary line, independent of the indexer
+        // optional balance summary line, independent of the indexer; the
+        // assets flags bring HIP-20 holdings into list[0].assets so the
+        // contract page can list them with the issuer note
         let balanceP = Promise.resolve().then(function() {
-            return fullnode.query('balance', {address})
+            return fullnode.query('balance', {address, assets: true, asset_meta: true})
         }).catch(function(e) {
             console.log('[contract] fullnode balance unavailable:', e && e.message || e)
             return null
@@ -266,6 +288,55 @@ exports.datas = async function(cnf, ctx)
     let have1 = !!(blkobj && blkobj.list && blkobj.list.length
         && blkobj.list[0] && typeof blkobj.list[0] == 'object')
     let brow = have1 ? blkobj.list[0] : null
+
+    // HIP-20 holdings shown on the contract page: normalize to a plain array
+    // and annotate the self-issued ones. Same rule as the address page: a
+    // HIP-20 asset is issued ONCE — the full initial supply lands on the
+    // issuer, so when this contract IS the issuer its raw balance is easily
+    // misread as circulating supply and each held row gets issuer_self =
+    // 'contract' | 'script' | 'normal' (version byte of the issuer, which
+    // here equals the page address). The issuer comes from the hascan
+    // asset_create index; a lookup failure, an unindexed serial, or an
+    // issuer that is not this contract just leaves the row unannotated.
+    // Bounded: at most ASSET_ISSUER_CAP single-row lookups, deduped, parallel.
+    const ASSET_ISSUER_CAP = 50;
+    let assets = have1 && Array.isArray(brow.assets) ? brow.assets : [];
+    if(assets.length) {
+        let snlist = []
+        , snseen = {}
+        for(let i = 0; i < assets.length; i++) {
+            let one = assets[i]
+            , sn = one && typeof one == 'object' ? uintTextLocal(one.serial) : ''
+            if(sn === '' || snseen[sn]) continue
+            snseen[sn] = true
+            snlist.push(sn)
+            if(snlist.length >= ASSET_ISSUER_CAP) break
+        }
+        let resList = await Promise.all(snlist.map(function(sn) {
+            return hascan.query('ecosystem/asset', {serial: sn}).catch(function(e) {
+                console.log('[contract] asset issuer unavailable, no note for serial ' + sn + ':', e && e.message || e)
+                return null
+            })
+        }))
+        for(let i = 0; i < snlist.length; i++) {
+            let res = resList[i]
+            , row = (res && res.list && res.list.length && res.list[0] && typeof res.list[0] == 'object')
+                ? res.list[0] : null
+            , iaddrs = (res && res.addrs && typeof res.addrs == 'object') ? res.addrs : {}
+            , issuer = row ? iaddrs[row.issuer_aid + ''] : ''
+            if(typeof issuer != 'string' || issuer !== address) continue
+            let p = b58checkDecode(issuer)
+            , vb = p ? p[0] : null
+            , kind = vb === 1 ? 'contract' : (vb === 5 ? 'script' : (vb === 0 ? 'normal' : ''))
+            if(kind === '') continue
+            for(let j = 0; j < assets.length; j++) {
+                let one = assets[j]
+                if(one && typeof one == 'object' && uintTextLocal(one.serial) === snlist[i]) {
+                    one.issuer_self = kind
+                }
+            }
+        }
+    }
 
     let deployer_aid = dep ? dep.deployer_aid : undefined
     let deployer = (deployer_aid != undefined && addrs[deployer_aid + '']) || ''
@@ -343,6 +414,11 @@ exports.datas = async function(cnf, ctx)
         ups_init: ups_init,
         ups_json: jsonForScript(ups_init),
         ups_json_addr: jsonForScript(address),
+        // HIP-20 holdings for the assets card: server-side array for the
+        // template condition plus the script-safe JSON literal (issuer_self
+        // annotations baked in above)
+        assets: assets,
+        json_assets: jsonForScript(assets),
         // PH1 phase1: on-chain contract state (code card). sto_client is the
         // light metadata object {edition_hash, exists, fns} (no code hex) or
         // null outside 'ok' mode; stov feeds the server-rendered card. Raw

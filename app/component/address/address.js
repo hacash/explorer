@@ -23,6 +23,7 @@
     addr_copy_txt: '',
     addr_copied_txt: '',
     dia_ph_txt: '',
+    issuer_note: {},
 },{
     formatDate, // global from html.js; formats the indexer first-seen timestamp
 
@@ -51,6 +52,10 @@
         // same strings below, so both come from the same injected source
         t.ch_open = typeof window.ch_open == 'string' ? window.ch_open : 'Channel open'
         t.ch_close = typeof window.ch_close == 'string' ? window.ch_close : 'Channel close'
+        // issuer-balance note texts injected by the server template (i18n);
+        // keyed 'contract' | 'script' | 'normal' plus the 'view_code' link label
+        t.issuer_note = (window.addr_issuer_note && typeof window.addr_issuer_note == 'object')
+            ? window.addr_issuer_note : {}
         // HIP-20 holdings injected by the server (viewer/address.js)
         t.assets = Array.isArray(window.addr_assets) ? window.addr_assets : []
         // diamond names injected by the server (viewer/address.js): the
@@ -96,6 +101,32 @@
         let intp = n.substring(0, n.length - d)
         , decp = n.substring(n.length - d).replace(/0+$/, '')
         return toThousands(intp) + (decp ? '.' + decp : '')
+    },
+
+    // Muted explanation html rendered under the balance of a self-issued
+    // HIP-20 holding (viewer/address.js sets one.issuer_self only when the
+    // viewed address is the asset's issuer — HIP-20 issuance is one-time, so
+    // the full initial supply lands here and the raw balance is easily
+    // misread as circulating supply). The texts come from the server-injected
+    // addr_issuer_note map; in the contract variant {link} becomes the
+    // contract-code anchor (t.address is already server-escaped and the
+    // label is i18n, so the v-html output stays safe).
+    issuerNoteHtml: function(one) {
+        let t = this
+        , m = t.issuer_note || {}
+        , k = one && one.issuer_self
+        if(k != 'contract' && k != 'script' && k != 'normal') {
+            return ''
+        }
+        let txt = typeof m[k] == 'string' ? m[k] : ''
+        if(txt === '') {
+            return ''
+        }
+        if(k == 'contract') {
+            let lbl = typeof m.view_code == 'string' && m.view_code ? m.view_code : 'View contract code'
+            txt = txt.replace('{link}', '<a class="ilnk" target="_blank" href="/contract/' + t.address + '">' + lbl + '</a>')
+        }
+        return txt
     },
 
     dotrstype: function(){

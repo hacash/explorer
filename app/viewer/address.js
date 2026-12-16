@@ -243,6 +243,54 @@ exports.datas = async function(cnf, ctx)
     // {serial, amount, metadata:false, name:"Asset #N", decimal:null}.
     let assets = have1 ? brow.assets : null;
     pdata.assets = Array.isArray(assets) ? assets : [];
+    // Self-issued holdings annotation: a HIP-20 asset is issued ONCE — the
+    // full initial supply is credited to the issuer address at the issuance
+    // height. When the viewed address IS the issuer, the raw balance is
+    // easily misread as circulating supply, so each held row of such an
+    // asset gets issuer_self = 'contract' | 'script' | 'normal' (version
+    // byte of the issuer, which here equals the page address) and the
+    // client renders a muted note under the balance. The issuer comes from
+    // the hascan asset_create index (fullnode /query/asset metadata carries
+    // no issuer); a lookup failure, an unindexed serial, or an issuer that
+    // is not this address just leaves the row unannotated. Bounded: at most
+    // ISSUER_LOOKUP_CAP single-row lookups, deduped (balance may repeat a
+    // serial), all in parallel.
+    const ISSUER_LOOKUP_CAP = 50;
+    if(pdata.assets.length) {
+        let snlist = []
+        , snseen = {}
+        for(let i = 0; i < pdata.assets.length; i++) {
+            let one = pdata.assets[i]
+            , sn = one && typeof one == 'object' ? uintText(one.serial) : ''
+            if(sn === '' || snseen[sn]) continue
+            snseen[sn] = true
+            snlist.push(sn)
+            if(snlist.length >= ISSUER_LOOKUP_CAP) break
+        }
+        let resList = await Promise.all(snlist.map(sn => hascan.query('ecosystem/asset', {serial: sn}).catch(e => {
+            console.log('[address] asset issuer unavailable, no note for serial ' + sn + ':', e && e.message || e)
+            return null
+        })));
+        for(let i = 0; i < snlist.length; i++) {
+            let res = resList[i]
+            , row = (res && res.list && res.list.length && res.list[0] && typeof res.list[0] == 'object')
+                ? res.list[0] : null
+            , addrs = (res && res.addrs && typeof res.addrs == 'object') ? res.addrs : {}
+            , issuer = row ? addrs[row.issuer_aid + ''] : ''
+            if(typeof issuer != 'string' || issuer !== address) continue
+            // the issuer is the page address itself: classify by version
+            // byte for the note wording (1 contract / 5 scriptmh / 0 wallet)
+            let v = addressVersion(issuer)
+            , kind = v == 1 ? 'contract' : (v == 5 ? 'script' : (v == 0 ? 'normal' : ''))
+            if(kind === '') continue
+            for(let j = 0; j < pdata.assets.length; j++) {
+                let one = pdata.assets[j]
+                if(one && typeof one == 'object' && uintText(one.serial) === snlist[i]) {
+                    one.issuer_self = kind
+                }
+            }
+        }
+    }
     // JSON literal for the inline <script> in the template; escaped so that
     // "</script>", U+2028/2029 can not break out of the script element.
     pdata.json_assets = JSON.stringify(pdata.assets)

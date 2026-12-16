@@ -12,6 +12,18 @@
     // server-language strings for client-side feedback/errors (copy feedback,
     // fetch/decompile error notes, group names)
     var contract_i18n = [:=ci18n_json:];
+    // HIP-20 holdings for the assets card; rows this contract issued itself
+    // carry issuer_self ('contract' | 'script' | 'normal') from the viewer
+    var ct_assets = [:=json_assets:];
+    // issuer-balance note texts (lang.address namespace, same keys as the
+    // address page; {link} in the contract variant is replaced client-side
+    // with the contract-code anchor)
+    var ct_issuer_note = {
+        contract: [:=JSON.stringify(lang.address.asset_issuer_note_contract || "该资产由本合约地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额由合约代码控制，一般不会自由流通。{link}"):],
+        script: [:=JSON.stringify(lang.address.asset_issuer_note_script || "该资产由本脚本地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额由脚本控制，一般不会自由流通。"):],
+        normal: [:=JSON.stringify(lang.address.asset_issuer_note_normal || "该资产由本地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额可能尚未流通，流通情况请查阅发行方公告。"):],
+        view_code: [:=JSON.stringify(lang.address.asset_issuer_view_code || "查看合约代码"):],
+    };
 </script>
 
 <!-- browser wasm sdk bridge (window.HacSdkBridge) is loaded lazily by
@@ -100,6 +112,37 @@
                     <p class="li">[:=lang.contract.bal_sat || "BTC 余额":]: <b>[:=toThousands(bls.satoshi):]</b> SAT (satoshi)</p>
                     <p class="li">[:=lang.contract.bal_dia || "钻石数量":]: <b>[:=toThousands(bls.diamond):]</b> HACD</p>
                 </div>
+            </div>
+        </div>
+        [: } :]
+
+        <!-- HIP-20 holdings with the issuer-balance note (same rule as the
+             address page): a contract-issued asset credits the full initial
+             supply to the contract, so a self-issued row's raw balance is
+             easily misread as circulating supply; the muted note under the
+             amount explains the one-time issuance -->
+        [: if(this.bls && (this.have || sto_mode == 'ok') && assets && assets.length > 0){ :]
+        <div class="pcard assets">
+            <h3 class="hdtt">✦ [:=lang.address.assets_title || "HIP-20 资产":]</h3>
+            <div class="content">
+                <table class="datas" cellspacing="0">
+                    <tr>
+                        <th><label>[:=lang.address.asset_serial || "Serial":]</label></th>
+                        <th><label>[:=lang.address.asset_name || "资产":]</label></th>
+                        <th><label>[:=lang.address.asset_amount || "余额":]</label></th>
+                    </tr>
+                    <tr :class="{row:1,r0:i==0}" v-for="(one, i) in assets">
+                        <td><a class="serial" target="_blank" :href="'/asset/'+one.serial">#{{one.serial}}</a></td>
+                        <td class="aname">
+                            <span v-if="one.metadata === false">Asset #{{one.serial}}</span>
+                            <span v-else>{{one.name}}<i v-if="one.ticket" class="ticket"> ({{one.ticket}})</i></span>
+                        </td>
+                        <td class="amt">
+                            <b>{{fmtAssetAmt(one.amount, one.decimal)}}</b>
+                            <span class="inote" v-if="one.issuer_self" v-html="issuerNoteHtml(one)"></span>
+                        </td>
+                    </tr>
+                </table>
             </div>
         </div>
         [: } :]

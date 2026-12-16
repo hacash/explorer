@@ -8,6 +8,14 @@
      var dia_ph = [:=JSON.stringify(lang.address.dia_input_ph || "HACD names, comma separated, max 200"):];
      var ch_open = [:=JSON.stringify(lang.address.cha_open || "Channel open"):];
      var ch_close = [:=JSON.stringify(lang.address.cha_close || "Channel close"):];
+     // issuer-balance note texts (HIP-20 one-time issuance); {link} in the
+     // contract variant is replaced client-side with the contract-code anchor
+     var addr_issuer_note = {
+          contract: [:=JSON.stringify(lang.address.asset_issuer_note_contract || "该资产由本合约地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额由合约代码控制，一般不会自由流通。{link}"):],
+          script: [:=JSON.stringify(lang.address.asset_issuer_note_script || "该资产由本脚本地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额由脚本控制，一般不会自由流通。"):],
+          normal: [:=JSON.stringify(lang.address.asset_issuer_note_normal || "该资产由本地址首次发行：HIP-20 资产为一次性发行，初始量在发行时全额计入发行方地址。此余额可能尚未流通，流通情况请查阅发行方公告。"):],
+          view_code: [:=JSON.stringify(lang.address.asset_issuer_view_code || "查看合约代码"):],
+     };
 </script>
 
 <div id="address" class="ppage" v-cloak>
@@ -22,6 +30,15 @@
              tag at all, invalid addresses are covered by the error card -->
         [: if(addr_type){ :]
         <i class="atag">[:= addr_type == 'contract' ? (lang.address.tag_contract || "Contract") : (lang.address.tag_scriptmh || "ScriptMH (P2SH)") :]</i>
+        [: } :]
+        <!-- v1 contract-format addresses keep a fully functional address page
+             (balance/transfers/HIP-20 holdings), so no auto-redirect: this
+             deterministic top switch (decoded from the URL version byte only,
+             independent of the hascan/sto probes below) takes the reader to
+             the contract page; scriptmh has no separate script page and keeps
+             the typehint link to /p2sh -->
+        [: if(addr_type == 'contract'){ :]
+        <a class="ctgo" href="/contract/[:=address:]">[:=lang.address.switch_contract || "切换到合约页":]<i>→</i></a>
         [: } :]
         </span></p>
         <!-- one-line hint for P2SH scriptmh addresses, linking to the script
@@ -74,7 +91,15 @@
                                 <span v-if="one.metadata === false">Asset #{{one.serial}}</span>
                                 <span v-else>{{one.name}}<i v-if="one.ticket" class="ticket"> ({{one.ticket}})</i></span>
                             </td>
-                            <td class="amt"><b>{{fmtAssetAmt(one.amount, one.decimal)}}</b></td>
+                            <td class="amt">
+                                <b>{{fmtAssetAmt(one.amount, one.decimal)}}</b>
+                                <!-- issuer-balance note (viewer sets one.issuer_self
+                                     only when this address issued the asset itself):
+                                     HIP-20 issuance credits the full initial supply
+                                     to the issuer, so a contract/script/normal issuer
+                                     balance needs the muted explanation below -->
+                                <span class="inote" v-if="one.issuer_self" v-html="issuerNoteHtml(one)"></span>
+                            </td>
                         </tr>
                     </table>
                 </div>

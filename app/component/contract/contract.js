@@ -551,6 +551,10 @@ function downloadTextFile(name, text, mime) {
     ups: [],
     upsifmore: false,
     upspage: 1,
+    // HIP-20 holdings (server-annotated; self-issued rows carry issuer_self)
+    // plus the issuer-note text map injected by the template
+    assets: [],
+    issuer_note: {},
     // on-chain contract function lists (light views; raw hex stays in the
     // non-reactive stoCodeHex module variable)
     sto_abs: [],
@@ -578,6 +582,49 @@ function downloadTextFile(name, text, mime) {
     // column)
     shortTxid(s) {
         return s ? s.substr(0, 8) + '…' + s.substr(-6) : ''
+    },
+
+    // Format a HIP-20 balance (same string math as the address page's
+    // fmtAssetAmt): amount / 10^decimal with trailing zeros trimmed and
+    // thousands separated; decimal 0/null keeps the raw integer.
+    fmtAssetAmt: function(amount, decimal) {
+        let n = (amount === undefined || amount === null) ? '' : (amount + '').replace(/[^0-9]/g, '')
+        if(n === '') {
+            return (amount === undefined || amount === null) ? '' : toThousands(amount)
+        }
+        let d = parseInt(decimal)
+        if(!(d > 0)) {
+            return toThousands(n)
+        }
+        if(n.length <= d) {
+            n = new Array(d + 2 - n.length).join('0') + n // left pad, keep one int digit
+        }
+        let intp = n.substring(0, n.length - d)
+        , decp = n.substring(n.length - d).replace(/0+$/, '')
+        return toThousands(intp) + (decp ? '.' + decp : '')
+    },
+
+    // Muted explanation html under the balance of a self-issued HIP-20
+    // holding (same rule as the address page). Texts come from the
+    // server-injected ct_issuer_note map; in the contract variant {link}
+    // becomes the contract-code anchor (t.address is the server-escaped
+    // page address and the label is i18n, so the v-html output stays safe).
+    issuerNoteHtml: function(one) {
+        let t = this
+        , m = t.issuer_note || {}
+        , k = one && one.issuer_self
+        if(k != 'contract' && k != 'script' && k != 'normal') {
+            return ''
+        }
+        let txt = typeof m[k] == 'string' ? m[k] : ''
+        if(txt === '') {
+            return ''
+        }
+        if(k == 'contract') {
+            let lbl = typeof m.view_code == 'string' && m.view_code ? m.view_code : 'View contract code'
+            txt = txt.replace('{link}', '<a class="ilnk" target="_blank" href="/contract/' + t.address + '">' + lbl + '</a>')
+        }
+        return txt
     },
 
     loadupdates() {
@@ -1299,6 +1346,10 @@ function downloadTextFile(name, text, mime) {
 
 }, function(){
     this.address = ctaddr
+    // HIP-20 holdings + issuer-note texts injected by the template
+    this.assets = Array.isArray(window.ct_assets) ? window.ct_assets : []
+    this.issuer_note = (window.ct_issuer_note && typeof window.ct_issuer_note == 'object')
+        ? window.ct_issuer_note : {}
     let initRows = Array.isArray(ups_init) ? ups_init : []
     this.ups = initRows.map(function(one) { return normUpsRow(one) })
     // a full first page (per the limit the model actually used) means there
