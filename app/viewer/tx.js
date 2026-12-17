@@ -3,6 +3,7 @@
 const fullnode = koappx.model('fullnode');
 
 const number = koappx.util('number');
+const upcache = koappx.util('upcache');
 
 // node-side wasm sdk (lazy singleton) for deploy/update code extraction
 const nodevm = require('node:vm');
@@ -1110,9 +1111,16 @@ exports.datas = async function(cnf, ctx)
         action: true,
         description: true, // node canonical description for every action kind
     }
-    // upstream unavailable (connection error / timeout / non-json) degrades
-    // to null so the page renders its not-found UI with HTTP 200, never a 500
-    let txdesc = await fullnode.query('transaction', qps).catch(e => {
+    // confirmed transactions are immutable, so the raw upstream response is
+    // cached under the raw hash for 10 minutes. Pending (and not-found)
+    // responses carry no `block` marker and canCache keeps them out of the
+    // cache: every pending lookup goes straight to the node. Rejections
+    // still flow into the existing catch below (upstream unavailable
+    // (connection error / timeout / non-json) degrades to null so the page
+    // renders its not-found UI with HTTP 200, never a 500)
+    let txdesc = await upcache.getOrLoad('tx:' + hx, 600, () => fullnode.query('transaction', qps), {
+        canCache: res => !!(res && res.block), // confirmed transactions only
+    }).catch(e => {
         console.log('[tx] fullnode transaction unavailable, not-found fallback:', e && e.message || e)
         return null
     });

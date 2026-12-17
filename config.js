@@ -8,7 +8,7 @@ module.exports = {
     // changes component js or templates, or returning visitors keep their
     // cached bundle against the new templates (a mismatched pair can leave
     // v-cloak on the page and hide it entirely)
-    page_version: 20261216,
+    page_version: 20261217,
 
     fullnode_api_url: 'http://127.0.0.1:8081',
     hascan_api_url: 'http://127.0.0.1:8081',

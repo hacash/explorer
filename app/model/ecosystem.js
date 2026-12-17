@@ -1,8 +1,21 @@
+const NodeCache = require("node-cache");
+
 const hascan = koappx.model('hascan');
 
 // namespaced cache key: this model may later grow more queries
 const cacheKey = 'ecosystem_stats';
 const cacheTtl = 66;
+
+// Clone-free cache for this hotspot key (hit by every homepage SSR render
+// and by /api/ecosystem/stats). Audit (PERF-p2-nodecache), both consumers:
+// - api/ecosystem/stats.js calls ctx.apiData(data), whose `data.ret = 0`
+//   write is value-idempotent here because only {ret: 0, ...} payloads from
+//   fetchStats are ever cached (degraded ones are never stored);
+// - viewer/index.js only reads eco.ret / eco.stats fields and shapes them
+//   into a fresh band object (fmtNum/buildActivity are pure, no in-place
+//   writes), so the nested stats object never leaves this module mutated.
+const roCache = new NodeCache({useClones: false});
+
 // in-flight deduplication so concurrent cache misses share one upstream call
 let pendingStats = null;
 
@@ -32,7 +45,7 @@ async function fetchStats() {
 exports.stats = async function(ctx) {
 
     // check cache
-    let cached = ctx.cache.get(cacheKey);
+    let cached = roCache.get(cacheKey);
     if(cached){
         return cached
     }
@@ -50,7 +63,7 @@ exports.stats = async function(ctx) {
     // degraded responses stay out of the cache so the next request
     // re-queries the indexer as soon as it is back
     if(res.ret === 0 && !res.degraded) {
-        ctx.cache.set(cacheKey, res, cacheTtl); // cache 66s
+        roCache.set(cacheKey, res, cacheTtl); // cache 66s
     }
     return res
 }

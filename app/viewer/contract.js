@@ -5,6 +5,7 @@ const hascan = koappx.model('hascan');
 
 const number = koappx.util('number');
 const amount = koappx.util('amount');
+const upcache = koappx.util('upcache');
 const crypto = require('crypto');
 
 // PH1-25: muted "(12.5) / (≈0.32) / (<0.01)" annotation html for HAC values
@@ -268,9 +269,16 @@ exports.datas = async function(cnf, ctx)
         })
         // optional balance summary line, independent of the indexer; the
         // assets flags bring HIP-20 holdings into list[0].assets so the
-        // contract page can list them with the issuer note
+        // contract page can list them with the issuer note. 30s TTL —
+        // balances move but the page tolerates short staleness; ret:1
+        // invalid-address answers stay out of the cache by the default
+        // success gate. detail() is intentionally NOT cached: it merges the
+        // immutable deploy row with the mutable updates list, and caching it
+        // would delay new call records from showing up.
         let balanceP = Promise.resolve().then(function() {
-            return fullnode.query('balance', {address, assets: true, asset_meta: true})
+            return upcache.getOrLoad('ctbal:' + address, 30, function() {
+                return fullnode.query('balance', {address, assets: true, asset_meta: true})
+            })
         }).catch(function(e) {
             console.log('[contract] fullnode balance unavailable:', e && e.message || e)
             return null
@@ -313,7 +321,17 @@ exports.datas = async function(cnf, ctx)
             if(snlist.length >= ASSET_ISSUER_CAP) break
         }
         let resList = await Promise.all(snlist.map(function(sn) {
-            return hascan.query('ecosystem/asset', {serial: sn}).catch(function(e) {
+            // asset_create rows are immutable once written, so the issuer
+            // lookup is cached for 6h under the exact serial sent upstream;
+            // an empty list (serial not yet indexed) must stay out of the
+            // cache so the next render re-queries until the row shows up
+            return upcache.getOrLoad('issuer:' + sn, 21600, function() {
+                return hascan.query('ecosystem/asset', {serial: sn})
+            }, {
+                canCache: function(res) {
+                    return !!(res && res.list && res.list.length && res.list[0] && typeof res.list[0] == 'object')
+                }
+            }).catch(function(e) {
                 console.log('[contract] asset issuer unavailable, no note for serial ' + sn + ':', e && e.message || e)
                 return null
             })

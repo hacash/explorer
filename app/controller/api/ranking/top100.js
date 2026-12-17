@@ -1,9 +1,19 @@
 
+const NodeCache = require("node-cache");
+
 const hascan = koappx.model('hascan');
 
 
 // cache key
 const ck_rktop = "rk_top_100_";
+
+// Clone-free cache for these hotspot keys (rk_top_100_HAC/BTC/HACD). Audit
+// (PERF-p2-nodecache): the only writer and the only reader are both in this
+// file; the cached payload is the transparent /api/ranking/top100 response
+// and is only stored after the ret===0 gate below, so ctx.apiData()'s
+// `data.ret = 0` write stays value-identical on the shared instance. No
+// other consumer of these keys.
+const roCache = new NodeCache({useClones: false});
 
 // in-flight dedup, keyed by coin, so a cold-cache burst of views sharing the
 // same coin issues one upstream call (same pattern as the assets model)
@@ -19,7 +29,7 @@ module.exports = async function(cnf, ctx){
 
     let chkey = ck_rktop + q.coin
     // check cache
-    let res = ctx.cache.get(chkey);
+    let res = roCache.get(chkey);
     if(res){
         ctx.apiData( res )
         return
@@ -40,7 +50,7 @@ module.exports = async function(cnf, ctx){
             ctx.apiError((res && (res.err || res.error)) || 'upstream unavailable');
             return;
         }
-        ctx.cache.set(chkey, res, 330); // cache 5min (success only)
+        roCache.set(chkey, res, 330); // cache 5min (success only)
         ctx.apiData( res )
 
     }catch(e) {

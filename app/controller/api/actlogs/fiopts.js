@@ -1,6 +1,9 @@
 
 
+const querystring = require("querystring");
+
 const hascan = koappx.model('hascan');
+const upcache = koappx.util('upcache');
 
 
 // clamp pagination like the other hascan-backed controllers: hascan rejects
@@ -34,12 +37,18 @@ function sendRes(ctx, res) {
 }
 
 
-// cache key
-const ck_fioptpg1 = "fiops_page1_limit";
-
-// in-flight page1 requests, bucketed by limit (same pattern as the cointrs
-// controller's page1 cache)
-let pendingPage1 = {};
+// cache key covers every query parameter that can change the response.
+// Audit: limit / page / both are the only params this endpoint reads from
+// the query string (anything else is ignored), and the key serializes
+// exactly the canonical params sent upstream, in fixed insertion order:
+//   plain page1      -> "fio:limit=20"
+//   paged            -> "fio:limit=20&page=2"
+//   address-filtered -> "fio:both=1ABC...&limit=20"
+//   both + page      -> "fio:both=1ABC...&limit=20&page=3"
+// (invalid `page=` values fail before any cache is touched). Upstream
+// errors / ret!=0 answers reject or fail the success gate inside upcache
+// and are never cached, so recovery is immediate once hascan is back.
+const ck_fio = "fio:";
 
 
 module.exports = async function(cnf, ctx){
@@ -47,8 +56,6 @@ module.exports = async function(cnf, ctx){
 
     let q = ctx.query || {};
     let limit = limitParam(q.limit);
-
-    // load another page
 
     // build the upstream query omitting undefined keys: querystring.stringify
     // renders undefined as `key=`, and hascan rejects `page=` as an invalid
@@ -62,39 +69,12 @@ module.exports = async function(cnf, ctx){
     if(page !== undefined) params.page = page;
     if(q.both) params.both = q.both;
 
-    // plain unfiltered first page (homepage "more" click): reuse the page1
-    // short-cache so repeated views share one upstream call (66s, success
-    // only — same pattern as the cointrs controller). Filtered requests
-    // (both=<address>, the address page) never touch this cache.
-    if(!params.both && (page === undefined || page === 1)) {
-        let chkey = ck_fioptpg1 + limit;
-        let res = ctx.cache.get(chkey);
-        if(res){
-            ctx.apiData( res )
-            return
-        }
-        if(!pendingPage1[limit]) {
-            pendingPage1[limit] = hascan.query('defi/operate', { limit });
-        }
-        try {
-            let res = await pendingPage1[limit];
-            if(res && res.ret) {
-                sendRes(ctx, res)
-                return
-            }
-            ctx.cache.set(chkey, res, 66); // cache 66s (success only)
-            ctx.apiData( res )
-        }catch(e) {
-            ctx.apiError((e && e.message) || 'upstream unavailable')
-        }finally {
-            delete pendingPage1[limit]
-        }
-        return
-    }
-
+    // unified short cache (66s, success-only) for every parameter
+    // combination with in-flight dedup (same pattern as the other upcache
+    // callers); repeated views share one upstream call
     try {
-        let res = await hascan.query('defi/operate', params);
-        // console.log(res, params)
+        let res = await upcache.getOrLoad(ck_fio + querystring.stringify(params), 66,
+            () => hascan.query('defi/operate', params));
         sendRes(ctx, res)
     }catch(e) {
         ctx.apiError((e && e.message) || 'upstream unavailable')
@@ -102,7 +82,3 @@ module.exports = async function(cnf, ctx){
 
 }
     
-
-
-
-

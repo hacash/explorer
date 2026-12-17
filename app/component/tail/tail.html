@@ -3,6 +3,19 @@
 <!--<script src="/jslib/vue.3.2.22.min.js?v=1"></script>-->
 <!--<script src="/jslib/axios.min.js?v=1"></script>-->
 
+<!-- Vue and axios moved here from the head element (P2-1): classic scripts
+     execute in document order, so vue -> axios -> bundle still holds and
+     head parsing / first paint are no longer blocked by the vendor JS.
+     Inline page scripts (variable declarations only, audited) now run
+     before Vue/axios. -->
+[: if(this.config && this.config.debug){ :]
+<script src="/vendor/vue.global.3.4.38.js?v=3.4.38"></script><!--for debug-->
+[: }else{ :]
+<script src="/vendor/vue.global.prod.3.4.38.js?v=3.4.38"></script>
+[: } :]
+
+<script src="/vendor/axios.min.1.7.4.js?v=1.7.4"></script>
+
 <script src="/jscss/[:=page.name:].js?v=[:=this.page.version:]"></script>
 
 </body>

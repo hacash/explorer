@@ -3,6 +3,7 @@
 const fullnode = koappx.model('fullnode');
 
 const number = koappx.util('number');
+const upcache = koappx.util('upcache');
 
 function escapeHtml(v) {
     return (v === undefined || v === null ? '' : v + '')
@@ -38,9 +39,17 @@ exports.datas = async function(cnf, ctx)
     }else{
         qps.name = diaid
     }
-    // upstream unavailable (connection error / timeout / non-json) degrades
-    // to null so the page renders its not-found UI with HTTP 200, never a 500
-    let diaobj = await fullnode.query('diamond', qps).catch(e => {
+    // diamond details only grow by rare inscription appends, so the raw
+    // upstream response is cached for 5 minutes under the raw path id (both
+    // the by-number and the by-name entry forms). Not-found responses carry
+    // no `name` and canCache keeps them out of the cache, so a freshly
+    // minted diamond becomes visible on the next request. Rejections still
+    // flow into the existing catch below (upstream unavailable (connection
+    // error / timeout / non-json) degrades to null so the page renders its
+    // not-found UI with HTTP 200, never a 500)
+    let diaobj = await upcache.getOrLoad('dia:' + diaid, 300, () => fullnode.query('diamond', qps), {
+        canCache: res => !!(res && res.name), // found diamonds only
+    }).catch(e => {
         console.log('[diamond] fullnode unavailable, not-found fallback:', e && e.message || e)
         return null
     });

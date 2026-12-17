@@ -22,24 +22,29 @@
 
     <link rel="stylesheet" href="/jscss/[:=this.page.name:].css?v=[:=this.page.version:]">
 
+    <!-- Preload the two webfonts (woff2 only; ttf is a fallback that is
+         never fetched when woff2 is supported). crossorigin is required
+         for font preloads even for same-origin resources. -->
+    <link rel="preload" href="/font/VT323-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/font/ShareTechMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+
     <!-- dark is the default theme: dark unless the visitor explicitly chose
          the light theme (cookie or ?theme=1); koappx leaves ctx.theme
          undefined when neither is present -->
     [: if(this.theme != '1'){ :]
         <link rel="stylesheet" href="/jslib/theme.black.css?v=[:=this.page.version:]">
     [: } :]
-    
-    
-    <!-- Vue and axios are served from local /vendor/ (no third-party CDN
-         dependency: the explorer must fully render when unpkg is unreachable).
-         Query strings bust caches when a vendored file is updated. -->
-    [: if(this.config && this.config.debug){ :]
-    <script src="/vendor/vue.global.3.4.38.js?v=3.4.38"></script><!--for debug-->
-    [: }else{ :]
-    <script src="/vendor/vue.global.prod.3.4.38.js?v=3.4.38"></script>
-    [: } :]
 
-    <script src="/vendor/axios.min.1.7.4.js?v=1.7.4"></script>
+    <!-- Vue and axios moved out of the head element to the top of
+         tail.html (P2-1): classic scripts execute in document order, so
+         loading them just before the page bundle there keeps the vue ->
+         axios -> bundle sequence while unblocking head parsing / first
+         paint. All inline page scripts only declare variables (audited:
+         no parse-time reference to Vue, axios or bundle functions), so
+         running before them is safe. They are served from local /vendor/
+         (no third-party CDN dependency: the explorer must fully render
+         when unpkg is unreachable). Query strings bust caches when a
+         vendored file is updated. -->
 
 </head>
 <body class="[:if(this.theme != '1'){:] dark[:}:]">

@@ -5,6 +5,7 @@ const hascan = koappx.model('hascan');
 
 const number = koappx.util('number');
 const amount = koappx.util('amount');
+const upcache = koappx.util('upcache');
 
 function escapeHtml(v) {
     return (v === undefined || v === null ? '' : v + '')
@@ -66,8 +67,12 @@ function summaryChips(s) {
 // query the hascan summary for one height; any failure (indexer down,
 // endpoint missing, view not ready, block not found) degrades to null so
 // the page renders normally without the summary card, never an error.
+// hascan aggregates summaries in-process already, so this short 60s cache
+// only saves the upstream RTT when the same block page is rendered again.
 function querySummary(height) {
-    return hascan.query('block/summary', { height }).then(res => {
+    return upcache.getOrLoad('blksum:' + height, 60,
+        () => hascan.query('block/summary', { height })
+    ).then(res => {
         return (res && res.ret === 0) ? res : null;
     }).catch(e => {
         console.log('[block] hascan summary unavailable, no summary card:', e && e.message || e)
@@ -127,9 +132,17 @@ exports.datas = async function(cnf, ctx)
         return null;
     });
 
-    // upstream unavailable (connection error / timeout / non-json) degrades
-    // to null so the page renders its not-found UI with HTTP 200, never a 500
-    let block_intro = await fullnode.query('block/intro', qps).catch(e => {
+    // settled blocks are immutable, so the raw intro response is cached for
+    // 10 minutes under the raw blkid (height or hash, exactly as requested).
+    // Not-found responses carry no `height` and canCache keeps them out of
+    // the cache. Rejections still flow into the existing catch below
+    // (upstream unavailable (connection error / timeout / non-json) degrades
+    // to null so the page renders its not-found UI with HTTP 200, never a
+    // 500). The latest-height query above stays uncached so the prev/next
+    // navigation keeps following the chain tip.
+    let block_intro = await upcache.getOrLoad('blk:' + blkid, 600, () => fullnode.query('block/intro', qps), {
+        canCache: res => !!(res && res.height), // settled blocks only
+    }).catch(e => {
         console.log('[block] fullnode intro unavailable, not-found fallback:', e && e.message || e)
         return null
     });

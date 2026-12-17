@@ -7,6 +7,7 @@ const contractsto = koappx.model('contractsto');
 
 const number = koappx.util('number');
 const amount = koappx.util('amount');
+const upcache = koappx.util('upcache');
 
 // PH1-25: muted "(12.5) / (≈0.32) / (<0.01)" annotation html for HAC values
 // shown in raw units. Node versions differ in the wire shape of some fields
@@ -187,19 +188,27 @@ exports.datas = async function(cnf, ctx)
     // diamonds makes list[0].diamonds carry the concatenated HACD name string
     // (6 chars per diamond, on-chain charset WTYUIAHXVMEKBSZN); empty when the
     // address holds no diamonds.
-    let blkP = fullnode.query('balance', {address, assets: true, asset_meta: true, diamonds: true}).catch(e => {
+    // balance moves constantly but the page tolerates 30s staleness: cache
+    // the raw balance payload (incl. assets/asset_meta/diamonds) per exact
+    // address; the default success gate keeps ret:1 invalid-address answers
+    // out of the cache
+    let blkP = upcache.getOrLoad('addrbal:' + address, 30, () => fullnode.query('balance', {address, assets: true, asset_meta: true, diamonds: true})).catch(e => {
         console.log('[address] fullnode balance unavailable, empty fallback:', e && e.message || e)
         return null
     });
     // address/count is a hascan-only index; degrade to empty stats when the
     // node has no indexer attached (e.g. the defi localnet testnet fullnode).
-    let cntP = hascan.query('address/count', {address}).catch(e => {
+    // Index counts only advance with new chain activity, 66s staleness is fine.
+    let cntP = upcache.getOrLoad('addrcnt:' + address, 66, () => hascan.query('address/count', {address})).catch(e => {
         console.log('[address] indexer unavailable, empty stats fallback:', e && e.message || e)
         return null
     });
     // contract deployment probe: any failure (no indexer, endpoint missing,
-    // bad address) just means no contract card, never a 500.
-    let ctrP = hascan.query('ecosystem/contract', {address}).catch(e => {
+    // bad address) just means no contract card, never a 500. A deploy record
+    // is immutable, so it is cached 600s per exact address; ret:1 (not a
+    // contract / bad address) and errors stay out of the cache by the
+    // default success gate.
+    let ctrP = upcache.getOrLoad('addrctr:' + address, 600, () => hascan.query('ecosystem/contract', {address})).catch(e => {
         console.log('[address] indexer contract unavailable, no contract fallback:', e && e.message || e)
         return null
     });
@@ -267,7 +276,13 @@ exports.datas = async function(cnf, ctx)
             snlist.push(sn)
             if(snlist.length >= ISSUER_LOOKUP_CAP) break
         }
-        let resList = await Promise.all(snlist.map(sn => hascan.query('ecosystem/asset', {serial: sn}).catch(e => {
+        // asset_create rows are immutable once written, so the issuer lookup
+        // is cached for 6h under the exact serial sent upstream; an empty
+        // list (serial not yet indexed) must stay out of the cache so the
+        // next render re-queries until the issuer row shows up
+        let resList = await Promise.all(snlist.map(sn => upcache.getOrLoad('issuer:' + sn, 21600, () => hascan.query('ecosystem/asset', {serial: sn}), {
+            canCache: res => !!(res && res.list && res.list.length && res.list[0] && typeof res.list[0] == 'object')
+        }).catch(e => {
             console.log('[address] asset issuer unavailable, no note for serial ' + sn + ':', e && e.message || e)
             return null
         })));
